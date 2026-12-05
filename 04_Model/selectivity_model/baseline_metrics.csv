@@ -1,0 +1,19 @@
+Task,Model,N_Samples,N_Studies,CV_Folds,OOF_R2,OOF_RMSE,OOF_MAE,Fold_RMSE_Mean_Std
+2a_log10_Alpha_Tb_Eu,Dummy (Mean),41,4,4,-0.8845,1.0306,0.8836,0.831 ± 0.510
+2a_log10_Alpha_Tb_Eu,Ridge (alpha=10),41,4,4,-0.8775,1.0287,0.9255,0.925 ± 0.405
+2a_log10_Alpha_Tb_Eu,SVR (RBF),41,4,4,-0.9545,1.0496,0.9287,0.921 ± 0.449
+2a_log10_Alpha_Tb_Eu,RandomForest,41,4,4,-0.8019,1.0078,0.9221,0.936 ± 0.337
+2a_log10_Alpha_Tb_Eu,ExtraTrees,41,4,4,-0.7875,1.0037,0.9262,0.926 ± 0.333
+2a_log10_Alpha_Tb_Eu,HistGBM,41,4,4,-1.1762,1.1075,1.03,1.041 ± 0.366
+2a_log10_Alpha_Tb_Eu,XGBoost,41,4,4,-1.3295,1.1459,1.0316,1.037 ± 0.451
+2a_log10_Alpha_Tb_Eu,LightGBM,41,4,4,-1.2235,1.1195,1.0498,1.058 ± 0.352
+2a_log10_Alpha_Tb_Eu,CatBoost,41,4,4,-0.8912,1.0324,0.9255,0.950 ± 0.368
+2b_log10_Alpha_Tb_La,Dummy (Mean),37,4,4,-1.023,1.8207,1.5854,1.447 ± 0.840
+2b_log10_Alpha_Tb_La,Ridge (alpha=10),37,4,4,-1.0339,1.8256,1.7629,1.774 ± 0.391
+2b_log10_Alpha_Tb_La,SVR (RBF),37,4,4,-0.9405,1.7832,1.665,1.529 ± 0.649
+2b_log10_Alpha_Tb_La,RandomForest,37,4,4,-0.754,1.6954,1.5902,1.474 ± 0.594
+2b_log10_Alpha_Tb_La,ExtraTrees,37,4,4,-0.7944,1.7147,1.58,1.455 ± 0.639
+2b_log10_Alpha_Tb_La,HistGBM,37,4,4,-1.2344,1.9135,1.7757,1.857 ± 0.668
+2b_log10_Alpha_Tb_La,XGBoost,37,4,4,-1.2863,1.9356,1.8765,1.902 ± 0.401
+2b_log10_Alpha_Tb_La,LightGBM,37,4,4,-0.9333,1.7799,1.6526,1.669 ± 0.589
+2b_log10_Alpha_Tb_La,CatBoost,37,4,4,-0.902,1.7654,1.7002,1.624 ± 0.437

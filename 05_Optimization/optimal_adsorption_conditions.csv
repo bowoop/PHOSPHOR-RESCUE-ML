@@ -1,0 +1,11 @@
+Rank,Adsorbent_Type,FG_Family,Acid_Type,Effective_pH,Acid_Molarity_M,Adsorbent_Dose_gL,Contact_Time_min,Temperature_C,Initial_Tb_mgL,Tb_Loading_Ceiling_mgg,Is_Multicomponent,Is_Real_Leachate,Pred_Tb_Removal_pct,Pred_Tb_Capacity_mgg,Composite_Score,Is_Pareto_Optimal
+1,Magnetic Biopolymer Nanocomposite,Carboxylate_Amine_Biopolymer,None,5.5,0.0,1.4,120.0,45.0,30.0,21.42857142857143,0,0,81.203,36.043,0.7723,True
+2,Magnetic Biopolymer Nanocomposite,Carboxylate_Amine_Biopolymer,None,5.5,0.0,1.4,120.0,35.0,30.0,21.42857142857143,0,0,81.203,35.807,0.7699,False
+3,Magnetic Biopolymer Nanocomposite,Carboxylate_Amine_Biopolymer,None,5.5,0.0,1.4,33.01927248894628,45.0,30.0,21.42857142857143,0,0,82.156,34.357,0.7604,True
+4,Magnetic Biopolymer Nanocomposite,Carboxylate_Amine_Biopolymer,None,4.5,0.0,1.4,120.0,45.0,30.0,21.42857142857143,0,0,81.203,34.649,0.758,False
+5,Magnetic Biopolymer Nanocomposite,Carboxylate_Amine_Biopolymer,None,4.5,0.0,1.4,120.0,35.0,30.0,21.42857142857143,0,0,81.203,33.789,0.7491,False
+6,Magnetic Biopolymer Nanocomposite,Carboxylate_Amine_Biopolymer,None,4.5,0.0,1.4,33.01927248894628,45.0,30.0,21.42857142857143,0,0,82.156,32.976,0.7462,False
+7,Magnetic Biopolymer Nanocomposite,Carboxylate_Amine_Biopolymer,None,5.5,0.0,1.4,33.01927248894628,35.0,30.0,21.42857142857143,0,0,82.156,32.963,0.7461,False
+8,Magnetic Biopolymer Nanocomposite,Carboxylate_Amine_Biopolymer,None,5.5,0.0,1.4,120.0,35.0,94.86832980505142,67.76309271789387,0,0,60.804,43.422,0.7311,True
+9,Magnetic Biopolymer Nanocomposite,Carboxylate_Amine_Biopolymer,None,4.5,0.0,1.4,33.01927248894628,35.0,30.0,21.42857142857143,0,0,82.156,30.969,0.7256,False
+10,Magnetic Biopolymer Nanocomposite,Carboxylate_Amine_Biopolymer,None,5.5,0.0,0.7318611420045942,120.0,35.0,30.0,40.99138248797977,0,0,67.586,38.583,0.7203,True

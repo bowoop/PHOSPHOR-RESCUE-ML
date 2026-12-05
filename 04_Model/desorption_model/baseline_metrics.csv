@@ -1,0 +1,10 @@
+Task,Model,N_Samples,N_Studies,CV_Folds,OOF_R2,OOF_RMSE,OOF_MAE,Fold_RMSE_Mean_Std
+3_Tb_Desorption_pct,Dummy (Mean),56,8,5,-0.1123,32.1058,28.89,31.619 ± 7.279
+3_Tb_Desorption_pct,Ridge (alpha=10),56,8,5,0.2448,26.4545,21.626,25.467 ± 8.288
+3_Tb_Desorption_pct,SVR (RBF),56,8,5,0.2748,25.9244,21.7992,25.420 ± 7.119
+3_Tb_Desorption_pct,RandomForest,56,8,5,0.3703,24.1563,18.7749,22.210 ± 9.048
+3_Tb_Desorption_pct,ExtraTrees,56,8,5,0.1705,27.726,22.2301,25.565 ± 9.895
+3_Tb_Desorption_pct,HistGBM,56,8,5,0.1322,28.3589,23.7667,26.294 ± 9.716
+3_Tb_Desorption_pct,XGBoost,56,8,5,0.3278,24.9582,19.3448,22.554 ± 10.195
+3_Tb_Desorption_pct,LightGBM,56,8,5,0.1261,28.4578,23.4818,26.555 ± 9.545
+3_Tb_Desorption_pct,CatBoost,56,8,5,0.2048,27.1459,21.8986,25.588 ± 8.696

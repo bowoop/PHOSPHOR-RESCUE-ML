@@ -1,0 +1,416 @@
+{
+  "log10_alpha_tb_eu_model": {
+    "task_name": "2a_log10_Alpha_Tb_Eu",
+    "raw_target_column": "Alpha_Tb_Eu",
+    "model_file": "log10_alpha_tb_eu_model.joblib",
+    "best_model_name": "ExtraTrees",
+    "cv_strategy": "LeaveOneGroupOut",
+    "n_samples": 41,
+    "n_studies": 4,
+    "numeric_features": [
+      "Effective_pH",
+      "Acid_Molarity_M",
+      "Is_Strong_Acid_Medium",
+      "Temperature_C",
+      "Log10_Contact_Time_min",
+      "Log10_Adsorbent_Dose_gL",
+      "Log10_Initial_Tb_mgL",
+      "Log10_Tb_Loading_Ceiling",
+      "Is_Real_Leachate",
+      "Log1p_REE_Competition_Ratio",
+      "Has_Carboxyl",
+      "Has_Hydroxyl",
+      "Has_Amine_Nitrogen",
+      "Has_Phosphorus",
+      "Has_Ether_Carbonyl_Ligand",
+      "Has_Metal_Oxide_Site"
+    ],
+    "categorical_features": [
+      "Adsorbent_Type",
+      "FG_Family",
+      "Acid_Type"
+    ],
+    "transformed_feature_names": [
+      "Effective_pH",
+      "Acid_Molarity_M",
+      "Is_Strong_Acid_Medium",
+      "Temperature_C",
+      "Log10_Contact_Time_min",
+      "Log10_Adsorbent_Dose_gL",
+      "Log10_Initial_Tb_mgL",
+      "Log10_Tb_Loading_Ceiling",
+      "Is_Real_Leachate",
+      "Log1p_REE_Competition_Ratio",
+      "Has_Carboxyl",
+      "Has_Hydroxyl",
+      "Has_Amine_Nitrogen",
+      "Has_Phosphorus",
+      "Has_Ether_Carbonyl_Ligand",
+      "Has_Metal_Oxide_Site",
+      "Adsorbent_Type_Ligand-Functionalized Silica",
+      "Adsorbent_Type_MOF",
+      "Adsorbent_Type_MOF-Biopolymer Composite Hydrogel",
+      "FG_Family_MOF_Coordination",
+      "FG_Family_Organophosphorus_DGA_CMPO",
+      "Acid_Type_HCL",
+      "Acid_Type_HNO3",
+      "Acid_Type_None"
+    ],
+    "target_transform": "log10",
+    "clip_bounds": null,
+    "oof_metrics": {
+      "OOF_R2": -0.7347,
+      "OOF_RMSE": 0.9888,
+      "OOF_MAE": 0.9155,
+      "Fold_RMSE_Mean_Std": "0.912 \u00b1 0.315"
+    },
+    "full_refit_cv_best_rmse": 0.8849,
+    "refit_best_params": {
+      "model__n_estimators": 30,
+      "model__min_samples_leaf": 2,
+      "model__max_features": "sqrt",
+      "model__max_depth": 4
+    },
+    "domain_bounds": {
+      "numeric": {
+        "Effective_pH": {
+          "min": -1.2013971243204515,
+          "p05": -0.6989700043360189,
+          "median": 3.0,
+          "p95": 6.0,
+          "max": 7.0
+        },
+        "Acid_Molarity_M": {
+          "min": 0.0,
+          "p05": 0.0,
+          "median": 0.0,
+          "p95": 5.0,
+          "max": 15.9
+        },
+        "Is_Strong_Acid_Medium": {
+          "min": 0.0,
+          "p05": 0.0,
+          "median": 0.0,
+          "p95": 1.0,
+          "max": 1.0
+        },
+        "Temperature_C": {
+          "min": 0.0,
+          "p05": 10.0,
+          "median": 25.0,
+          "p95": 30.0,
+          "max": 40.0
+        },
+        "Log10_Contact_Time_min": {
+          "min": 2.4771212547196626,
+          "p05": 2.4771212547196626,
+          "median": 2.8573324964312685,
+          "p95": 3.1583624920952498,
+          "max": 3.1583624920952498
+        },
+        "Log10_Adsorbent_Dose_gL": {
+          "min": 0.0,
+          "p05": 0.0,
+          "median": 0.3010299956639812,
+          "p95": 0.47712125471966244,
+          "max": 0.47712125471966244
+        },
+        "Log10_Initial_Tb_mgL": {
+          "min": -0.8538719643217619,
+          "p05": -0.14874165128092473,
+          "median": -0.12493873660829995,
+          "p95": 1.0791812460476249,
+          "max": 1.3010299956639813
+        },
+        "Log10_Tb_Loading_Ceiling": {
+          "min": -1.2518119729937995,
+          "p05": -0.47712125471966244,
+          "median": -0.12493873660829995,
+          "p95": 0.6020599913279624,
+          "max": 0.8239087409443188
+        },
+        "Is_Real_Leachate": {
+          "min": 0.0,
+          "p05": 0.0,
+          "median": 1.0,
+          "p95": 1.0,
+          "max": 1.0
+        },
+        "Log1p_REE_Competition_Ratio": {
+          "min": 2.772588722239781,
+          "p05": 2.772588722239781,
+          "median": 4.695474258167927,
+          "p95": 5.256244590126129,
+          "max": 5.403320675558021
+        },
+        "Has_Carboxyl": {
+          "min": 0.0,
+          "p05": 0.0,
+          "median": 1.0,
+          "p95": 1.0,
+          "max": 1.0
+        },
+        "Has_Hydroxyl": {
+          "min": 0.0,
+          "p05": 0.0,
+          "median": 1.0,
+          "p95": 1.0,
+          "max": 1.0
+        },
+        "Has_Amine_Nitrogen": {
+          "min": 0.0,
+          "p05": 0.0,
+          "median": 0.0,
+          "p95": 1.0,
+          "max": 1.0
+        },
+        "Has_Phosphorus": {
+          "min": 0.0,
+          "p05": 0.0,
+          "median": 0.0,
+          "p95": 1.0,
+          "max": 1.0
+        },
+        "Has_Ether_Carbonyl_Ligand": {
+          "min": 0.0,
+          "p05": 0.0,
+          "median": 0.0,
+          "p95": 1.0,
+          "max": 1.0
+        },
+        "Has_Metal_Oxide_Site": {
+          "min": 0.0,
+          "p05": 0.0,
+          "median": 1.0,
+          "p95": 1.0,
+          "max": 1.0
+        }
+      },
+      "categorical": {
+        "Adsorbent_Type": [
+          "Ligand-Functionalized Silica",
+          "MOF",
+          "MOF-Biopolymer Composite Hydrogel"
+        ],
+        "FG_Family": [
+          "MOF_Coordination",
+          "Organophosphorus_DGA_CMPO"
+        ],
+        "Acid_Type": [
+          "HCL",
+          "HNO3",
+          "None"
+        ]
+      }
+    },
+    "display_label": "log10(Alpha Tb/Eu)"
+  },
+  "log10_alpha_tb_la_model": {
+    "task_name": "2b_log10_Alpha_Tb_La",
+    "raw_target_column": "Alpha_Tb_La",
+    "model_file": "log10_alpha_tb_la_model.joblib",
+    "best_model_name": "CatBoost",
+    "cv_strategy": "LeaveOneGroupOut",
+    "n_samples": 37,
+    "n_studies": 4,
+    "numeric_features": [
+      "Effective_pH",
+      "Acid_Molarity_M",
+      "Is_Strong_Acid_Medium",
+      "Temperature_C",
+      "Log10_Contact_Time_min",
+      "Log10_Adsorbent_Dose_gL",
+      "Log10_Initial_Tb_mgL",
+      "Log10_Tb_Loading_Ceiling",
+      "Is_Real_Leachate",
+      "Log1p_REE_Competition_Ratio",
+      "Has_Carboxyl",
+      "Has_Hydroxyl",
+      "Has_Amine_Nitrogen",
+      "Has_Phosphorus",
+      "Has_Ether_Carbonyl_Ligand",
+      "Has_Metal_Oxide_Site"
+    ],
+    "categorical_features": [
+      "Adsorbent_Type",
+      "FG_Family",
+      "Acid_Type"
+    ],
+    "transformed_feature_names": [
+      "Effective_pH",
+      "Acid_Molarity_M",
+      "Is_Strong_Acid_Medium",
+      "Temperature_C",
+      "Log10_Contact_Time_min",
+      "Log10_Adsorbent_Dose_gL",
+      "Log10_Initial_Tb_mgL",
+      "Log10_Tb_Loading_Ceiling",
+      "Is_Real_Leachate",
+      "Log1p_REE_Competition_Ratio",
+      "Has_Carboxyl",
+      "Has_Hydroxyl",
+      "Has_Amine_Nitrogen",
+      "Has_Phosphorus",
+      "Has_Ether_Carbonyl_Ligand",
+      "Has_Metal_Oxide_Site",
+      "Adsorbent_Type_Biosorbent (Bacteria)",
+      "Adsorbent_Type_Ligand-Functionalized Silica",
+      "Adsorbent_Type_MOF",
+      "Adsorbent_Type_MOF-Biopolymer Composite Hydrogel",
+      "FG_Family_MOF_Coordination",
+      "FG_Family_Organophosphorus_DGA_CMPO",
+      "FG_Family_Phosphate_Biosorbent",
+      "Acid_Type_HNO3",
+      "Acid_Type_None"
+    ],
+    "target_transform": "log10",
+    "clip_bounds": null,
+    "oof_metrics": {
+      "OOF_R2": -0.7545,
+      "OOF_RMSE": 1.6956,
+      "OOF_MAE": 1.5947,
+      "Fold_RMSE_Mean_Std": "1.486 \u00b1 0.549"
+    },
+    "full_refit_cv_best_rmse": 1.4575,
+    "refit_best_params": {
+      "model__learning_rate": 0.03,
+      "model__l2_leaf_reg": 15.0,
+      "model__iterations": 40,
+      "model__depth": 3
+    },
+    "domain_bounds": {
+      "numeric": {
+        "Effective_pH": {
+          "min": -0.6989700043360189,
+          "p05": -0.5021090020413225,
+          "median": 5.5,
+          "p95": 7.4,
+          "max": 7.4
+        },
+        "Acid_Molarity_M": {
+          "min": 0.0,
+          "p05": 0.0,
+          "median": 0.0,
+          "p95": 3.1999999999999957,
+          "max": 5.0
+        },
+        "Is_Strong_Acid_Medium": {
+          "min": 0.0,
+          "p05": 0.0,
+          "median": 0.0,
+          "p95": 1.0,
+          "max": 1.0
+        },
+        "Temperature_C": {
+          "min": 0.0,
+          "p05": 10.0,
+          "median": 30.0,
+          "p95": 35.0,
+          "max": 40.0
+        },
+        "Log10_Contact_Time_min": {
+          "min": 1.0,
+          "p05": 1.0,
+          "median": 2.8573324964312685,
+          "p95": 3.1583624920952498,
+          "max": 3.1583624920952498
+        },
+        "Log10_Adsorbent_Dose_gL": {
+          "min": -0.12493873660829995,
+          "p05": -0.12493873660829995,
+          "median": 0.07918124604762482,
+          "p95": 0.47712125471966244,
+          "max": 0.47712125471966244
+        },
+        "Log10_Initial_Tb_mgL": {
+          "min": -0.14874165128092473,
+          "p05": -0.14874165128092473,
+          "median": -0.12493873660829995,
+          "p95": 1.2012058833917914,
+          "max": 1.2012058833917914
+        },
+        "Log10_Tb_Loading_Ceiling": {
+          "min": -0.47712125471966244,
+          "p05": -0.3260177429856412,
+          "median": -0.12493873660829995,
+          "p95": 1.3261446200000913,
+          "max": 1.3261446200000913
+        },
+        "Is_Real_Leachate": {
+          "min": 0.0,
+          "p05": 0.0,
+          "median": 1.0,
+          "p95": 1.0,
+          "max": 1.0
+        },
+        "Log1p_REE_Competition_Ratio": {
+          "min": 1.9941304395727004,
+          "p05": 1.9941304395727004,
+          "median": 4.695474258167927,
+          "p95": 5.256244590126129,
+          "max": 5.256244590126129
+        },
+        "Has_Carboxyl": {
+          "min": 0.0,
+          "p05": 0.0,
+          "median": 1.0,
+          "p95": 1.0,
+          "max": 1.0
+        },
+        "Has_Hydroxyl": {
+          "min": 0.0,
+          "p05": 0.0,
+          "median": 1.0,
+          "p95": 1.0,
+          "max": 1.0
+        },
+        "Has_Amine_Nitrogen": {
+          "min": 0.0,
+          "p05": 0.0,
+          "median": 0.0,
+          "p95": 1.0,
+          "max": 1.0
+        },
+        "Has_Phosphorus": {
+          "min": 0.0,
+          "p05": 0.0,
+          "median": 0.0,
+          "p95": 1.0,
+          "max": 1.0
+        },
+        "Has_Ether_Carbonyl_Ligand": {
+          "min": 0.0,
+          "p05": 0.0,
+          "median": 0.0,
+          "p95": 1.0,
+          "max": 1.0
+        },
+        "Has_Metal_Oxide_Site": {
+          "min": 0.0,
+          "p05": 0.0,
+          "median": 1.0,
+          "p95": 1.0,
+          "max": 1.0
+        }
+      },
+      "categorical": {
+        "Adsorbent_Type": [
+          "Biosorbent (Bacteria)",
+          "Ligand-Functionalized Silica",
+          "MOF",
+          "MOF-Biopolymer Composite Hydrogel"
+        ],
+        "FG_Family": [
+          "MOF_Coordination",
+          "Organophosphorus_DGA_CMPO",
+          "Phosphate_Biosorbent"
+        ],
+        "Acid_Type": [
+          "HNO3",
+          "None"
+        ]
+      }
+    },
+    "display_label": "log10(Alpha Tb/La)"
+  }
+}

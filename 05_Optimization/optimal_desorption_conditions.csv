@@ -1,0 +1,11 @@
+Rank,Eluent_Category,Adsorbent_Type,FG_Family,Eluent_Concentration_molL,Elution_Time_min,Elution_Temperature_C,Loaded_Tb_mgg,Adsorbent_Dose_gL,Is_Real_Leachate,Pred_Tb_Desorption_pct
+1,Mineral_Acid,Activated Carbon,Carbon_Cellulose_Hydroxyl,0.39763536438352537,240.0,25.0,13.0,0.4,0,79.657
+2,Mineral_Acid,Activated Carbon,Carbon_Cellulose_Hydroxyl,0.5,240.0,25.0,13.0,0.4,0,79.657
+3,Mineral_Acid,Biosorbent (Cellulose),Carbon_Cellulose_Hydroxyl,0.39763536438352537,240.0,25.0,16.0,0.4000000000000001,0,79.45
+4,Mineral_Acid,Biosorbent (Cellulose),Carbon_Cellulose_Hydroxyl,0.5,240.0,25.0,16.0,0.4000000000000001,0,79.45
+5,Mineral_Acid,Activated Carbon,Carbon_Cellulose_Hydroxyl,0.39763536438352537,240.0,25.0,13.0,0.1,0,79.391
+6,Mineral_Acid,Activated Carbon,Carbon_Cellulose_Hydroxyl,0.39763536438352537,240.0,25.0,13.0,0.20000000000000004,0,79.391
+7,Mineral_Acid,Biosorbent (Cellulose),Carbon_Cellulose_Hydroxyl,0.39763536438352537,240.0,25.0,16.0,0.2,0,79.391
+8,Mineral_Acid,Activated Carbon,Carbon_Cellulose_Hydroxyl,0.5,240.0,25.0,13.0,0.1,0,79.391
+9,Mineral_Acid,Activated Carbon,Carbon_Cellulose_Hydroxyl,0.5,240.0,25.0,13.0,0.20000000000000004,0,79.391
+10,Mineral_Acid,Biosorbent (Cellulose),Carbon_Cellulose_Hydroxyl,0.5,240.0,25.0,16.0,0.2,0,79.391

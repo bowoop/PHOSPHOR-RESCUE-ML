@@ -1,0 +1,196 @@
+{
+  "tb_desorption_model": {
+    "task_name": "3_Tb_Desorption_pct",
+    "raw_target_column": "Tb_Desorption_Efficiency_pct",
+    "model_file": "tb_desorption_model.joblib",
+    "best_model_name": "XGBoost",
+    "cv_strategy": "GroupKFold(5)",
+    "n_samples": 56,
+    "n_studies": 8,
+    "numeric_features": [
+      "Log10_Loaded_Tb_mgg",
+      "Log10_Eluent_Conc_molL",
+      "Elution_Temperature_C",
+      "Log10_Elution_Time_min",
+      "Adsorbent_Dose_gL",
+      "Total_Loaded_Tb_in_System_mgL",
+      "Is_Real_Leachate",
+      "Is_Strong_Mineral_Acid_Eluent",
+      "Has_Carboxyl",
+      "Has_Hydroxyl",
+      "Has_Amine_Nitrogen",
+      "Has_Metal_Oxide_Site"
+    ],
+    "categorical_features": [
+      "Adsorbent_Type",
+      "FG_Family",
+      "Eluent_Category"
+    ],
+    "transformed_feature_names": [
+      "Log10_Loaded_Tb_mgg",
+      "Log10_Eluent_Conc_molL",
+      "Elution_Temperature_C",
+      "Log10_Elution_Time_min",
+      "Adsorbent_Dose_gL",
+      "Total_Loaded_Tb_in_System_mgL",
+      "Is_Real_Leachate",
+      "Is_Strong_Mineral_Acid_Eluent",
+      "Has_Carboxyl",
+      "Has_Hydroxyl",
+      "Has_Amine_Nitrogen",
+      "Has_Metal_Oxide_Site",
+      "Adsorbent_Type_Activated Carbon",
+      "Adsorbent_Type_Biosorbent (Cellulose)",
+      "Adsorbent_Type_Biosorbent (Torrefied Biomass)",
+      "Adsorbent_Type_Inorganic Ion Exchanger",
+      "Adsorbent_Type_MOF",
+      "Adsorbent_Type_MOF-Biopolymer Composite Hydrogel",
+      "Adsorbent_Type_Magnetic Biopolymer Nanocomposite",
+      "Adsorbent_Type_Metal Oxide-Biopolymer Composite",
+      "FG_Family_Carbon_Cellulose_Hydroxyl",
+      "FG_Family_Carboxylate_Amine_Biopolymer",
+      "FG_Family_Carboxylate_Biopolymer",
+      "FG_Family_Inorganic_Silanol_Vanadate",
+      "FG_Family_MOF_Coordination",
+      "Eluent_Category_Chelating_Agent",
+      "Eluent_Category_Mineral_Acid",
+      "Eluent_Category_Mixed_Acid_Chelator",
+      "Eluent_Category_Salt_IonExchange"
+    ],
+    "target_transform": "none",
+    "clip_bounds": [
+      0.0,
+      100.0
+    ],
+    "oof_metrics": {
+      "OOF_R2": 0.4051,
+      "OOF_RMSE": 23.4799,
+      "OOF_MAE": 17.9777,
+      "Fold_RMSE_Mean_Std": "21.411 \u00b1 9.730"
+    },
+    "full_refit_cv_best_rmse": 20.1414,
+    "refit_best_params": {
+      "model__subsample": 0.8,
+      "model__reg_lambda": 1.0,
+      "model__n_estimators": 30,
+      "model__min_child_weight": 8,
+      "model__max_depth": 3,
+      "model__learning_rate": 0.06,
+      "model__colsample_bytree": 1.0
+    },
+    "domain_bounds": {
+      "numeric": {
+        "Log10_Loaded_Tb_mgg": {
+          "min": -0.23358715288760054,
+          "p05": -0.23358715288760054,
+          "median": 0.6434526764861874,
+          "p95": 1.2041199826559248,
+          "max": 1.3937506403480804
+        },
+        "Log10_Eluent_Conc_molL": {
+          "min": -2.0,
+          "p05": -1.475772496747986,
+          "median": -1.0,
+          "p95": -0.3010299956639812,
+          "max": -0.3010299956639812
+        },
+        "Elution_Temperature_C": {
+          "min": 20.0,
+          "p05": 20.0,
+          "median": 25.0,
+          "p95": 30.0,
+          "max": 30.0
+        },
+        "Log10_Elution_Time_min": {
+          "min": 1.0,
+          "p05": 1.4771212547196624,
+          "median": 2.380211241711606,
+          "p95": 3.1583624920952498,
+          "max": 3.1583624920952498
+        },
+        "Adsorbent_Dose_gL": {
+          "min": 0.1,
+          "p05": 0.2,
+          "median": 1.1,
+          "p95": 10.0,
+          "max": 10.0
+        },
+        "Total_Loaded_Tb_in_System_mgL": {
+          "min": 0.7008,
+          "p05": 0.7008,
+          "median": 4.2,
+          "p95": 49.800000000000004,
+          "max": 49.800000000000004
+        },
+        "Is_Real_Leachate": {
+          "min": 0.0,
+          "p05": 0.0,
+          "median": 0.0,
+          "p95": 1.0,
+          "max": 1.0
+        },
+        "Is_Strong_Mineral_Acid_Eluent": {
+          "min": 0.0,
+          "p05": 0.0,
+          "median": 1.0,
+          "p95": 1.0,
+          "max": 1.0
+        },
+        "Has_Carboxyl": {
+          "min": 0.0,
+          "p05": 0.0,
+          "median": 1.0,
+          "p95": 1.0,
+          "max": 1.0
+        },
+        "Has_Hydroxyl": {
+          "min": 0.0,
+          "p05": 0.0,
+          "median": 1.0,
+          "p95": 1.0,
+          "max": 1.0
+        },
+        "Has_Amine_Nitrogen": {
+          "min": 0.0,
+          "p05": 0.0,
+          "median": 0.0,
+          "p95": 1.0,
+          "max": 1.0
+        },
+        "Has_Metal_Oxide_Site": {
+          "min": 0.0,
+          "p05": 0.0,
+          "median": 1.0,
+          "p95": 1.0,
+          "max": 1.0
+        }
+      },
+      "categorical": {
+        "Adsorbent_Type": [
+          "Activated Carbon",
+          "Biosorbent (Cellulose)",
+          "Biosorbent (Torrefied Biomass)",
+          "Inorganic Ion Exchanger",
+          "MOF",
+          "MOF-Biopolymer Composite Hydrogel",
+          "Magnetic Biopolymer Nanocomposite",
+          "Metal Oxide-Biopolymer Composite"
+        ],
+        "FG_Family": [
+          "Carbon_Cellulose_Hydroxyl",
+          "Carboxylate_Amine_Biopolymer",
+          "Carboxylate_Biopolymer",
+          "Inorganic_Silanol_Vanadate",
+          "MOF_Coordination"
+        ],
+        "Eluent_Category": [
+          "Chelating_Agent",
+          "Mineral_Acid",
+          "Mixed_Acid_Chelator",
+          "Salt_IonExchange"
+        ]
+      }
+    },
+    "display_label": "Tb Desorption Efficiency (%)"
+  }
+}

@@ -1,0 +1,9 @@
+Dataset,Target,N_Valid,N_Studies,Mean,Std,Min,Median,Max,Skewness,IQR_Outliers
+adsorption,Tb_Removal_pct,233,14,66.453,30.999,0.0,79.18,100.0,-0.61,0
+adsorption,Tb_Capacity_mgg,197,12,14.769,18.455,0.0,4.98,103.23,1.926,6
+selectivity,Alpha_Tb_Eu,41,4,13.059,19.575,0.408,1.89,73.885,1.525,2
+selectivity,Alpha_Tb_La,37,4,274.112,422.473,0.406,5.619,1305.142,1.1,0
+selectivity,Alpha_Tb_Y,48,5,92.804,168.756,0.38,3.049,684.182,1.789,11
+selectivity,Alpha_Tb_Ce,38,4,160.01,266.997,0.264,2.759,966.184,1.495,1
+desorption,Tb_Desorption_Efficiency_pct,56,8,50.115,30.717,0.0,52.03,97.0,-0.247,0
+desorption,Retention_After_Cycles_pct,23,6,82.806,19.149,48.2,87.7,113.5,-0.468,0

@@ -1,0 +1,156 @@
+Task,Display_Label,Best_Model,Explainer,SHAP_Space,Feature,Mean_Abs_SHAP,Mean_Signed_SHAP,Rank
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Log10_Tb_Loading_Ceiling,8.672128,-0.189884,1
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Effective_pH,7.280075,-0.067408,2
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Log10_Adsorbent_Dose_gL,3.940812,0.493212,3
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Has_Metal_Oxide_Site,3.133701,0.098061,4
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Is_Multicomponent,2.64456,-0.220948,5
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Adsorbent_Type_Ligand-Functionalized Silica,2.130906,0.016633,6
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Log10_Initial_Tb_mgL,1.683656,0.033491,7
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Log10_Contact_Time_min,1.564147,-0.293862,8
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Temperature_C,1.424298,0.041755,9
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Log10_Particle_Size_um,1.161633,0.103378,10
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Adsorbent_Type_Biosorbent (Torrefied Biomass),0.859925,-0.005199,11
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Has_Carboxyl,0.18022,0.003473,12
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Adsorbent_Type_Inorganic Ion Exchanger,0.136408,0.002037,13
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Acid_Molarity_M,0.095332,-0.037465,14
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Adsorbent_Type_MOF-Biopolymer Composite Hydrogel,0.059016,0.02132,15
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Adsorbent_Type_Magnetic Biopolymer Nanocomposite,0.041518,0.001407,16
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Is_Strong_Acid_Medium,0.0,0.0,17
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Has_Amine_Nitrogen,0.0,0.0,18
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Adsorbent_Type_Activated Carbon,0.0,0.0,19
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Has_Ether_Carbonyl_Ligand,0.0,0.0,20
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Has_Phosphorus,0.0,0.0,21
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Has_Hydroxyl,0.0,0.0,22
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Log1p_REE_Competition_Ratio,0.0,0.0,23
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Is_Real_Leachate,0.0,0.0,24
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Adsorbent_Type_Extraction Chromatography Resin,0.0,0.0,25
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Adsorbent_Type_Biosorbent (Cellulose),0.0,0.0,26
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Adsorbent_Type_Biosorbent (Bacterial Spores),0.0,0.0,27
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Adsorbent_Type_Biosorbent (Bacteria),0.0,0.0,28
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Adsorbent_Type_MOF,0.0,0.0,29
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Adsorbent_Type_Metal Oxide-Biopolymer Composite,0.0,0.0,30
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,FG_Family_Carbon_Cellulose_Hydroxyl,0.0,0.0,31
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,FG_Family_Carboxylate_Amine_Biopolymer,0.0,0.0,32
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,FG_Family_Carboxylate_Biopolymer,0.0,0.0,33
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,FG_Family_Inorganic_Silanol_Vanadate,0.0,0.0,34
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,FG_Family_MOF_Coordination,0.0,0.0,35
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,FG_Family_Organophosphorus_DGA_CMPO,0.0,0.0,36
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,FG_Family_Phosphate_Biosorbent,0.0,0.0,37
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Acid_Type_HCL,0.0,0.0,38
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Acid_Type_HNO3,0.0,0.0,39
+1a_Tb_Removal_pct,Tb Removal (%),HistGBM,TreeExplainer,original_target,Acid_Type_None,0.0,0.0,40
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Log10_Tb_Loading_Ceiling,3.541173,0.008726,1
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Log10_Initial_Tb_mgL,2.204758,0.150309,2
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Log10_Particle_Size_um,1.466341,0.070978,3
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Has_Amine_Nitrogen,1.325038,0.067712,4
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Effective_pH,0.981774,-0.037341,5
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Has_Metal_Oxide_Site,0.803776,0.022219,6
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Is_Multicomponent,0.766025,-0.155943,7
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Temperature_C,0.402665,-0.010738,8
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Log10_Adsorbent_Dose_gL,0.327741,0.012782,9
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Log10_Contact_Time_min,0.270791,-0.077506,10
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Has_Ether_Carbonyl_Ligand,0.203386,-0.071666,11
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Log1p_REE_Competition_Ratio,0.2008,0.001571,12
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,FG_Family_Carboxylate_Amine_Biopolymer,0.195301,0.04766,13
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Has_Carboxyl,0.182098,-0.043642,14
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Adsorbent_Type_Magnetic Biopolymer Nanocomposite,0.16609,0.049399,15
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Is_Strong_Acid_Medium,0.148642,-0.071188,16
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Has_Hydroxyl,0.115359,0.004512,17
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,FG_Family_Carboxylate_Biopolymer,0.11363,-0.085959,18
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Is_Real_Leachate,0.082,-0.005743,19
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Has_Phosphorus,0.07453,0.019561,20
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Adsorbent_Type_Biosorbent (Torrefied Biomass),0.06785,-0.045548,21
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,FG_Family_Inorganic_Silanol_Vanadate,0.045741,-0.01492,22
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Adsorbent_Type_Inorganic Ion Exchanger,0.039491,-0.036395,23
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Acid_Molarity_M,0.028473,-0.023522,24
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,FG_Family_Carbon_Cellulose_Hydroxyl,0.022689,-0.001064,25
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Adsorbent_Type_MOF-Biopolymer Composite Hydrogel,0.021227,-0.00618,26
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Adsorbent_Type_Activated Carbon,0.020304,-0.001973,27
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Adsorbent_Type_Metal Oxide-Biopolymer Composite,0.01969,-0.012444,28
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Adsorbent_Type_Ligand-Functionalized Silica,0.019646,-0.002546,29
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Acid_Type_None,0.019341,-0.003411,30
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Adsorbent_Type_MOF,0.01782,-0.00413,31
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Acid_Type_HNO3,0.014846,0.001191,32
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,FG_Family_Organophosphorus_DGA_CMPO,0.010306,0.004858,33
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Adsorbent_Type_Extraction Chromatography Resin,0.009906,-0.007432,34
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Adsorbent_Type_Biosorbent (Cellulose),0.008719,-0.004638,35
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,FG_Family_MOF_Coordination,0.005218,-0.004063,36
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,KernelExplainer + PermutationImportance,original_target,Acid_Type_HCL,0.0,0.0,37
+2a_log10_Alpha_Tb_Eu,log10(Alpha Tb/Eu),ExtraTrees,TreeExplainer,log10_Alpha,Adsorbent_Type_MOF,0.161493,-0.016851,1
+2a_log10_Alpha_Tb_Eu,log10(Alpha Tb/Eu),ExtraTrees,TreeExplainer,log10_Alpha,Log10_Contact_Time_min,0.098836,-0.003959,2
+2a_log10_Alpha_Tb_Eu,log10(Alpha Tb/Eu),ExtraTrees,TreeExplainer,log10_Alpha,Log1p_REE_Competition_Ratio,0.096799,-0.015679,3
+2a_log10_Alpha_Tb_Eu,log10(Alpha Tb/Eu),ExtraTrees,TreeExplainer,log10_Alpha,Has_Phosphorus,0.085432,0.017834,4
+2a_log10_Alpha_Tb_Eu,log10(Alpha Tb/Eu),ExtraTrees,TreeExplainer,log10_Alpha,Has_Carboxyl,0.078023,-0.011762,5
+2a_log10_Alpha_Tb_Eu,log10(Alpha Tb/Eu),ExtraTrees,TreeExplainer,log10_Alpha,Log10_Adsorbent_Dose_gL,0.051299,0.006004,6
+2a_log10_Alpha_Tb_Eu,log10(Alpha Tb/Eu),ExtraTrees,TreeExplainer,log10_Alpha,FG_Family_MOF_Coordination,0.041145,-0.000713,7
+2a_log10_Alpha_Tb_Eu,log10(Alpha Tb/Eu),ExtraTrees,TreeExplainer,log10_Alpha,Adsorbent_Type_MOF-Biopolymer Composite Hydrogel,0.040049,0.002003,8
+2a_log10_Alpha_Tb_Eu,log10(Alpha Tb/Eu),ExtraTrees,TreeExplainer,log10_Alpha,Acid_Type_None,0.028678,0.003845,9
+2a_log10_Alpha_Tb_Eu,log10(Alpha Tb/Eu),ExtraTrees,TreeExplainer,log10_Alpha,FG_Family_Organophosphorus_DGA_CMPO,0.024952,0.005108,10
+2a_log10_Alpha_Tb_Eu,log10(Alpha Tb/Eu),ExtraTrees,TreeExplainer,log10_Alpha,Adsorbent_Type_Ligand-Functionalized Silica,0.024445,0.002649,11
+2a_log10_Alpha_Tb_Eu,log10(Alpha Tb/Eu),ExtraTrees,TreeExplainer,log10_Alpha,Is_Real_Leachate,0.019159,0.004259,12
+2a_log10_Alpha_Tb_Eu,log10(Alpha Tb/Eu),ExtraTrees,TreeExplainer,log10_Alpha,Has_Amine_Nitrogen,0.014891,0.004337,13
+2a_log10_Alpha_Tb_Eu,log10(Alpha Tb/Eu),ExtraTrees,TreeExplainer,log10_Alpha,Acid_Molarity_M,0.014227,-0.001757,14
+2a_log10_Alpha_Tb_Eu,log10(Alpha Tb/Eu),ExtraTrees,TreeExplainer,log10_Alpha,Log10_Tb_Loading_Ceiling,0.012055,0.000997,15
+2a_log10_Alpha_Tb_Eu,log10(Alpha Tb/Eu),ExtraTrees,TreeExplainer,log10_Alpha,Has_Ether_Carbonyl_Ligand,0.011488,0.001201,16
+2a_log10_Alpha_Tb_Eu,log10(Alpha Tb/Eu),ExtraTrees,TreeExplainer,log10_Alpha,Log10_Initial_Tb_mgL,0.010499,0.004007,17
+2a_log10_Alpha_Tb_Eu,log10(Alpha Tb/Eu),ExtraTrees,TreeExplainer,log10_Alpha,Is_Strong_Acid_Medium,0.0086,0.003539,18
+2a_log10_Alpha_Tb_Eu,log10(Alpha Tb/Eu),ExtraTrees,TreeExplainer,log10_Alpha,Effective_pH,0.007049,-0.003735,19
+2a_log10_Alpha_Tb_Eu,log10(Alpha Tb/Eu),ExtraTrees,TreeExplainer,log10_Alpha,Temperature_C,0.002969,-0.000734,20
+2a_log10_Alpha_Tb_Eu,log10(Alpha Tb/Eu),ExtraTrees,TreeExplainer,log10_Alpha,Acid_Type_HNO3,0.001283,-0.00051,21
+2a_log10_Alpha_Tb_Eu,log10(Alpha Tb/Eu),ExtraTrees,TreeExplainer,log10_Alpha,Has_Hydroxyl,0.000588,-8.4e-05,22
+2a_log10_Alpha_Tb_Eu,log10(Alpha Tb/Eu),ExtraTrees,TreeExplainer,log10_Alpha,Has_Metal_Oxide_Site,0.0,0.0,23
+2a_log10_Alpha_Tb_Eu,log10(Alpha Tb/Eu),ExtraTrees,TreeExplainer,log10_Alpha,Acid_Type_HCL,0.0,0.0,24
+2b_log10_Alpha_Tb_La,log10(Alpha Tb/La),CatBoost,TreeExplainer,log10_Alpha,Log1p_REE_Competition_Ratio,0.118906,-0.004443,1
+2b_log10_Alpha_Tb_La,log10(Alpha Tb/La),CatBoost,TreeExplainer,log10_Alpha,Log10_Contact_Time_min,0.086336,0.002409,2
+2b_log10_Alpha_Tb_La,log10(Alpha Tb/La),CatBoost,TreeExplainer,log10_Alpha,Adsorbent_Type_MOF,0.08409,-0.004428,3
+2b_log10_Alpha_Tb_La,log10(Alpha Tb/La),CatBoost,TreeExplainer,log10_Alpha,Is_Real_Leachate,0.042644,0.001682,4
+2b_log10_Alpha_Tb_La,log10(Alpha Tb/La),CatBoost,TreeExplainer,log10_Alpha,Has_Metal_Oxide_Site,0.032556,7.4e-05,5
+2b_log10_Alpha_Tb_La,log10(Alpha Tb/La),CatBoost,TreeExplainer,log10_Alpha,Log10_Tb_Loading_Ceiling,0.03011,-0.001814,6
+2b_log10_Alpha_Tb_La,log10(Alpha Tb/La),CatBoost,TreeExplainer,log10_Alpha,Log10_Initial_Tb_mgL,0.025193,0.00155,7
+2b_log10_Alpha_Tb_La,log10(Alpha Tb/La),CatBoost,TreeExplainer,log10_Alpha,Log10_Adsorbent_Dose_gL,0.024198,-0.001669,8
+2b_log10_Alpha_Tb_La,log10(Alpha Tb/La),CatBoost,TreeExplainer,log10_Alpha,Has_Ether_Carbonyl_Ligand,0.020789,0.001544,9
+2b_log10_Alpha_Tb_La,log10(Alpha Tb/La),CatBoost,TreeExplainer,log10_Alpha,Acid_Molarity_M,0.018289,0.001643,10
+2b_log10_Alpha_Tb_La,log10(Alpha Tb/La),CatBoost,TreeExplainer,log10_Alpha,Has_Amine_Nitrogen,0.016344,0.002035,11
+2b_log10_Alpha_Tb_La,log10(Alpha Tb/La),CatBoost,TreeExplainer,log10_Alpha,Acid_Type_None,0.009733,0.000151,12
+2b_log10_Alpha_Tb_La,log10(Alpha Tb/La),CatBoost,TreeExplainer,log10_Alpha,Temperature_C,0.009244,-0.001809,13
+2b_log10_Alpha_Tb_La,log10(Alpha Tb/La),CatBoost,TreeExplainer,log10_Alpha,FG_Family_MOF_Coordination,0.007032,0.00066,14
+2b_log10_Alpha_Tb_La,log10(Alpha Tb/La),CatBoost,TreeExplainer,log10_Alpha,FG_Family_Organophosphorus_DGA_CMPO,0.006559,0.00019,15
+2b_log10_Alpha_Tb_La,log10(Alpha Tb/La),CatBoost,TreeExplainer,log10_Alpha,Effective_pH,0.004691,0.000161,16
+2b_log10_Alpha_Tb_La,log10(Alpha Tb/La),CatBoost,TreeExplainer,log10_Alpha,Adsorbent_Type_Ligand-Functionalized Silica,0.003455,3e-06,17
+2b_log10_Alpha_Tb_La,log10(Alpha Tb/La),CatBoost,TreeExplainer,log10_Alpha,Adsorbent_Type_Biosorbent (Bacteria),0.001394,0.00128,18
+2b_log10_Alpha_Tb_La,log10(Alpha Tb/La),CatBoost,TreeExplainer,log10_Alpha,FG_Family_Phosphate_Biosorbent,0.000988,0.000782,19
+2b_log10_Alpha_Tb_La,log10(Alpha Tb/La),CatBoost,TreeExplainer,log10_Alpha,Is_Strong_Acid_Medium,0.0,0.0,20
+2b_log10_Alpha_Tb_La,log10(Alpha Tb/La),CatBoost,TreeExplainer,log10_Alpha,Has_Carboxyl,0.0,0.0,21
+2b_log10_Alpha_Tb_La,log10(Alpha Tb/La),CatBoost,TreeExplainer,log10_Alpha,Has_Phosphorus,0.0,0.0,22
+2b_log10_Alpha_Tb_La,log10(Alpha Tb/La),CatBoost,TreeExplainer,log10_Alpha,Has_Hydroxyl,0.0,0.0,23
+2b_log10_Alpha_Tb_La,log10(Alpha Tb/La),CatBoost,TreeExplainer,log10_Alpha,Adsorbent_Type_MOF-Biopolymer Composite Hydrogel,0.0,0.0,24
+2b_log10_Alpha_Tb_La,log10(Alpha Tb/La),CatBoost,TreeExplainer,log10_Alpha,Acid_Type_HNO3,0.0,0.0,25
+3_Tb_Desorption_pct,Tb Desorption Efficiency (%),XGBoost,TreeExplainer,original_target,Log10_Eluent_Conc_molL,18.205874,0.953635,1
+3_Tb_Desorption_pct,Tb Desorption Efficiency (%),XGBoost,TreeExplainer,original_target,Adsorbent_Dose_gL,2.121405,-0.226763,2
+3_Tb_Desorption_pct,Tb Desorption Efficiency (%),XGBoost,TreeExplainer,original_target,Is_Strong_Mineral_Acid_Eluent,1.795301,0.28669,3
+3_Tb_Desorption_pct,Tb Desorption Efficiency (%),XGBoost,TreeExplainer,original_target,Log10_Elution_Time_min,1.710375,-0.341045,4
+3_Tb_Desorption_pct,Tb Desorption Efficiency (%),XGBoost,TreeExplainer,original_target,Eluent_Category_Chelating_Agent,0.885536,-0.181556,5
+3_Tb_Desorption_pct,Tb Desorption Efficiency (%),XGBoost,TreeExplainer,original_target,Log10_Loaded_Tb_mgg,0.839726,-0.116621,6
+3_Tb_Desorption_pct,Tb Desorption Efficiency (%),XGBoost,TreeExplainer,original_target,FG_Family_Carboxylate_Biopolymer,0.68913,-0.180298,7
+3_Tb_Desorption_pct,Tb Desorption Efficiency (%),XGBoost,TreeExplainer,original_target,Total_Loaded_Tb_in_System_mgL,0.128307,0.009938,8
+3_Tb_Desorption_pct,Tb Desorption Efficiency (%),XGBoost,TreeExplainer,original_target,Elution_Temperature_C,0.0,0.0,9
+3_Tb_Desorption_pct,Tb Desorption Efficiency (%),XGBoost,TreeExplainer,original_target,Has_Hydroxyl,0.0,0.0,10
+3_Tb_Desorption_pct,Tb Desorption Efficiency (%),XGBoost,TreeExplainer,original_target,Has_Amine_Nitrogen,0.0,0.0,11
+3_Tb_Desorption_pct,Tb Desorption Efficiency (%),XGBoost,TreeExplainer,original_target,Is_Real_Leachate,0.0,0.0,12
+3_Tb_Desorption_pct,Tb Desorption Efficiency (%),XGBoost,TreeExplainer,original_target,Has_Carboxyl,0.0,0.0,13
+3_Tb_Desorption_pct,Tb Desorption Efficiency (%),XGBoost,TreeExplainer,original_target,Adsorbent_Type_Activated Carbon,0.0,0.0,14
+3_Tb_Desorption_pct,Tb Desorption Efficiency (%),XGBoost,TreeExplainer,original_target,Has_Metal_Oxide_Site,0.0,0.0,15
+3_Tb_Desorption_pct,Tb Desorption Efficiency (%),XGBoost,TreeExplainer,original_target,Adsorbent_Type_Biosorbent (Cellulose),0.0,0.0,16
+3_Tb_Desorption_pct,Tb Desorption Efficiency (%),XGBoost,TreeExplainer,original_target,Adsorbent_Type_Biosorbent (Torrefied Biomass),0.0,0.0,17
+3_Tb_Desorption_pct,Tb Desorption Efficiency (%),XGBoost,TreeExplainer,original_target,Adsorbent_Type_MOF-Biopolymer Composite Hydrogel,0.0,0.0,18
+3_Tb_Desorption_pct,Tb Desorption Efficiency (%),XGBoost,TreeExplainer,original_target,Adsorbent_Type_Magnetic Biopolymer Nanocomposite,0.0,0.0,19
+3_Tb_Desorption_pct,Tb Desorption Efficiency (%),XGBoost,TreeExplainer,original_target,Adsorbent_Type_Inorganic Ion Exchanger,0.0,0.0,20
+3_Tb_Desorption_pct,Tb Desorption Efficiency (%),XGBoost,TreeExplainer,original_target,Adsorbent_Type_MOF,0.0,0.0,21
+3_Tb_Desorption_pct,Tb Desorption Efficiency (%),XGBoost,TreeExplainer,original_target,FG_Family_Carbon_Cellulose_Hydroxyl,0.0,0.0,22
+3_Tb_Desorption_pct,Tb Desorption Efficiency (%),XGBoost,TreeExplainer,original_target,Adsorbent_Type_Metal Oxide-Biopolymer Composite,0.0,0.0,23
+3_Tb_Desorption_pct,Tb Desorption Efficiency (%),XGBoost,TreeExplainer,original_target,FG_Family_Inorganic_Silanol_Vanadate,0.0,0.0,24
+3_Tb_Desorption_pct,Tb Desorption Efficiency (%),XGBoost,TreeExplainer,original_target,FG_Family_Carboxylate_Amine_Biopolymer,0.0,0.0,25
+3_Tb_Desorption_pct,Tb Desorption Efficiency (%),XGBoost,TreeExplainer,original_target,FG_Family_MOF_Coordination,0.0,0.0,26
+3_Tb_Desorption_pct,Tb Desorption Efficiency (%),XGBoost,TreeExplainer,original_target,Eluent_Category_Mineral_Acid,0.0,0.0,27
+3_Tb_Desorption_pct,Tb Desorption Efficiency (%),XGBoost,TreeExplainer,original_target,Eluent_Category_Mixed_Acid_Chelator,0.0,0.0,28
+3_Tb_Desorption_pct,Tb Desorption Efficiency (%),XGBoost,TreeExplainer,original_target,Eluent_Category_Salt_IonExchange,0.0,0.0,29

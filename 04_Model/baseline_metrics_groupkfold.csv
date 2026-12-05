@@ -1,0 +1,55 @@
+Task,Model,N_Samples,N_Studies,CV_Folds,OOF_R2,OOF_RMSE,OOF_MAE,Fold_RMSE_Mean_Std
+1a_Tb_Removal_pct,Dummy (Mean),233,14,5,-0.1114,32.6099,28.4626,32.177 ± 4.884
+1a_Tb_Removal_pct,Ridge (alpha=10),233,14,5,0.2622,26.5704,22.3715,26.494 ± 3.316
+1a_Tb_Removal_pct,SVR (RBF),233,14,5,0.1148,29.1031,24.7372,28.642 ± 3.896
+1a_Tb_Removal_pct,RandomForest,233,14,5,0.0507,30.1391,24.2902,29.798 ± 6.082
+1a_Tb_Removal_pct,ExtraTrees,233,14,5,-0.0994,32.4342,26.3038,31.627 ± 6.888
+1a_Tb_Removal_pct,HistGBM,233,14,5,0.3097,25.7,20.3275,25.615 ± 4.072
+1a_Tb_Removal_pct,XGBoost,233,14,5,0.2355,27.0458,21.6078,26.883 ± 5.721
+1a_Tb_Removal_pct,LightGBM,233,14,5,0.3245,25.4229,20.3409,25.356 ± 3.713
+1a_Tb_Removal_pct,CatBoost,233,14,5,0.1269,28.9029,24.3422,28.271 ± 5.080
+1b_Tb_Capacity_mgg,Dummy (Mean),197,12,5,-0.173,19.9366,15.8797,19.075 ± 7.214
+1b_Tb_Capacity_mgg,Ridge (alpha=10),197,12,5,0.2912,15.4976,10.7634,14.981 ± 4.921
+1b_Tb_Capacity_mgg,SVR (RBF),197,12,5,0.5175,12.7864,7.5462,11.611 ± 5.954
+1b_Tb_Capacity_mgg,RandomForest,197,12,5,0.3267,15.1048,8.2259,13.288 ± 7.682
+1b_Tb_Capacity_mgg,ExtraTrees,197,12,5,0.3475,14.8695,8.7512,12.962 ± 7.421
+1b_Tb_Capacity_mgg,HistGBM,197,12,5,0.237,16.0794,8.5939,14.829 ± 6.661
+1b_Tb_Capacity_mgg,XGBoost,197,12,5,0.4022,14.2324,8.2187,12.354 ± 7.567
+1b_Tb_Capacity_mgg,LightGBM,197,12,5,0.2773,15.6485,8.585,14.325 ± 6.996
+1b_Tb_Capacity_mgg,CatBoost,197,12,5,0.3347,15.0141,8.7818,12.989 ± 7.915
+1b_Tb_Capacity_mgg_logTTR,Dummy (Mean),197,12,5,-0.173,19.9366,15.8797,19.075 ± 7.214
+1b_Tb_Capacity_mgg_logTTR,Ridge (alpha=10),197,12,5,0.4785,13.2932,7.3125,12.272 ± 5.474
+1b_Tb_Capacity_mgg_logTTR,SVR (RBF),197,12,5,0.4182,14.0408,8.5645,11.937 ± 7.763
+1b_Tb_Capacity_mgg_logTTR,RandomForest,197,12,5,0.3152,15.2326,8.5008,13.597 ± 7.552
+1b_Tb_Capacity_mgg_logTTR,ExtraTrees,197,12,5,0.4116,14.1206,8.401,12.727 ± 6.445
+1b_Tb_Capacity_mgg_logTTR,HistGBM,197,12,5,0.3581,14.7483,8.1338,13.488 ± 6.744
+1b_Tb_Capacity_mgg_logTTR,XGBoost,197,12,5,0.4307,13.8887,7.7388,11.702 ± 7.943
+1b_Tb_Capacity_mgg_logTTR,LightGBM,197,12,5,0.3738,14.5666,7.6273,13.133 ± 7.092
+1b_Tb_Capacity_mgg_logTTR,CatBoost,197,12,5,0.412,14.1157,7.9892,11.876 ± 8.057
+2a_log10_Alpha_Tb_Eu,Dummy (Mean),41,4,4,-0.8845,1.0306,0.8836,0.831 ± 0.510
+2a_log10_Alpha_Tb_Eu,Ridge (alpha=10),41,4,4,-0.8775,1.0287,0.9255,0.925 ± 0.405
+2a_log10_Alpha_Tb_Eu,SVR (RBF),41,4,4,-0.9545,1.0496,0.9287,0.921 ± 0.449
+2a_log10_Alpha_Tb_Eu,RandomForest,41,4,4,-0.8019,1.0078,0.9221,0.936 ± 0.337
+2a_log10_Alpha_Tb_Eu,ExtraTrees,41,4,4,-0.7875,1.0037,0.9262,0.926 ± 0.333
+2a_log10_Alpha_Tb_Eu,HistGBM,41,4,4,-1.1762,1.1075,1.03,1.041 ± 0.366
+2a_log10_Alpha_Tb_Eu,XGBoost,41,4,4,-1.3295,1.1459,1.0316,1.037 ± 0.451
+2a_log10_Alpha_Tb_Eu,LightGBM,41,4,4,-1.2235,1.1195,1.0498,1.058 ± 0.352
+2a_log10_Alpha_Tb_Eu,CatBoost,41,4,4,-0.8912,1.0324,0.9255,0.950 ± 0.368
+2b_log10_Alpha_Tb_La,Dummy (Mean),37,4,4,-1.023,1.8207,1.5854,1.447 ± 0.840
+2b_log10_Alpha_Tb_La,Ridge (alpha=10),37,4,4,-1.0339,1.8256,1.7629,1.774 ± 0.391
+2b_log10_Alpha_Tb_La,SVR (RBF),37,4,4,-0.9405,1.7832,1.665,1.529 ± 0.649
+2b_log10_Alpha_Tb_La,RandomForest,37,4,4,-0.754,1.6954,1.5902,1.474 ± 0.594
+2b_log10_Alpha_Tb_La,ExtraTrees,37,4,4,-0.7944,1.7147,1.58,1.455 ± 0.639
+2b_log10_Alpha_Tb_La,HistGBM,37,4,4,-1.2344,1.9135,1.7757,1.857 ± 0.668
+2b_log10_Alpha_Tb_La,XGBoost,37,4,4,-1.2863,1.9356,1.8765,1.902 ± 0.401
+2b_log10_Alpha_Tb_La,LightGBM,37,4,4,-0.9333,1.7799,1.6526,1.669 ± 0.589
+2b_log10_Alpha_Tb_La,CatBoost,37,4,4,-0.902,1.7654,1.7002,1.624 ± 0.437
+3_Tb_Desorption_pct,Dummy (Mean),56,8,5,-0.1123,32.1058,28.89,31.619 ± 7.279
+3_Tb_Desorption_pct,Ridge (alpha=10),56,8,5,0.2448,26.4545,21.626,25.467 ± 8.288
+3_Tb_Desorption_pct,SVR (RBF),56,8,5,0.2748,25.9244,21.7992,25.420 ± 7.119
+3_Tb_Desorption_pct,RandomForest,56,8,5,0.3703,24.1563,18.7749,22.210 ± 9.048
+3_Tb_Desorption_pct,ExtraTrees,56,8,5,0.1705,27.726,22.2301,25.565 ± 9.895
+3_Tb_Desorption_pct,HistGBM,56,8,5,0.1322,28.3589,23.7667,26.294 ± 9.716
+3_Tb_Desorption_pct,XGBoost,56,8,5,0.3278,24.9582,19.3448,22.554 ± 10.195
+3_Tb_Desorption_pct,LightGBM,56,8,5,0.1261,28.4578,23.4818,26.555 ± 9.545
+3_Tb_Desorption_pct,CatBoost,56,8,5,0.2048,27.1459,21.8986,25.588 ± 8.696

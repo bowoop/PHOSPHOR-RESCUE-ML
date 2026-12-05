@@ -1,0 +1,22 @@
+Task,Display_Label,Best_Model,Raw_Feature,Perm_Importance_Mean_RMSE_Drop,Perm_Importance_Std,Rank
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,Log10_Tb_Loading_Ceiling,4.06316,0.54738,1
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,Log10_Initial_Tb_mgL,2.72817,0.41861,2
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,Effective_pH,1.72044,0.43302,3
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,Log10_Particle_Size_um,1.12358,0.21985,4
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,Has_Amine_Nitrogen,1.03069,0.18656,5
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,Is_Multicomponent,1.02111,0.35266,6
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,Temperature_C,0.67799,0.30091,7
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,Has_Metal_Oxide_Site,0.61495,0.10783,8
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,Log1p_REE_Competition_Ratio,0.57256,0.29583,9
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,Log10_Adsorbent_Dose_gL,0.5459,0.17955,10
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,Is_Strong_Acid_Medium,0.4605,0.26963,11
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,Has_Phosphorus,0.45089,0.24714,12
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,Is_Real_Leachate,0.45045,0.28831,13
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,Adsorbent_Type,0.44481,0.07227,14
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,FG_Family,0.42698,0.07774,15
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,Log10_Contact_Time_min,0.38118,0.1207,16
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,Has_Hydroxyl,0.34971,0.13356,17
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,Has_Ether_Carbonyl_Ligand,0.32513,0.14519,18
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,Has_Carboxyl,0.31591,0.12576,19
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,Acid_Molarity_M,0.21849,0.21858,20
+1b_Tb_Capacity_mgg,Tb Capacity (mg/g),SVR,Acid_Type,0.09587,0.05786,21
