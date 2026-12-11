@@ -123,10 +123,10 @@ PHOSPHOR-RESCUE-ML/
 
 ### Domain Features (`tb_ml_pipeline_stage2.py`)
 - **Ekstraksi Medium Asam:** Mengekstrak `Acid_Molarity_M` dan `Acid_Type` (`HNO3`, `HCl`, `H2SO4`, atau `None`) dari kolom `Notes` menggunakan regex spesifik `(\d+(?:\.\d+)?)\s*M\s+(HNO3|HCl|H2SO4)` agar garam latar (seperti `NaNO3`) atau *ionic strength* tidak salah terbaca sebagai asam.
-- **`Effective_pH`:** Memakai `pH` terukur pada medium *buffer*/asam lemah, dan mengisi medium asam kuat (>1 M) yang kosong dengan $-\log_{10}(\text{Acid\_Molarity\_M})$.
+- **`Effective_pH`:** Memakai `pH` terukur pada medium *buffer*/asam lemah, dan mengisi medium asam kuat (>1 M) yang kosong dengan $-\log_{10}(C_{\text{acid}})$ dari `Acid_Molarity_M`.
 - **Mass-Balance Ceiling & Kompetisi Ion:**
-  - `Tb_Loading_Ceiling_mgg` $= C_{0,\text{Tb}} / \text{Adsorbent\_Dose\_gL}$ (beserta transformasi $\log_{10}$).
-  - `REE_Competition_Ratio` $= \max(C_{0,\text{Total REE}} - C_{0,\text{Tb}}, 0) / C_{0,\text{Tb}}$ (beserta transformasi $\log(1+x)$).
+  - `Tb_Loading_Ceiling_mgg` $= C_{0,\text{Tb}} / D_{\text{ads}}$ (`Initial_Tb_mgL / Adsorbent_Dose_gL`), beserta transformasi $\log_{10}$.
+  - `REE_Competition_Ratio` $= \max(C_{0,\text{Total REE}} - C_{0,\text{Tb}}, 0) / C_{0,\text{Tb}}$, beserta transformasi $\log(1+x)$.
 - **Encoding Kimia Permukaan:** Taksonomi 7 kelas `FG_Family` ditambah 6 fitur *multi-hot* motif donor elektron (`Has_Carboxyl`, `Has_Hydroxyl`, `Has_Amine_Nitrogen`, `Has_Phosphorus`, `Has_Ether_Carbonyl_Ligand`, `Has_Metal_Oxide_Site`).
 - **Deskriptor Desorpsi:** `Eluent_Category` (`Mineral_Acid`, `Chelating_Agent`, `Mixed_Acid_Chelator`, `Salt_IonExchange`), `Is_Strong_Mineral_Acid_Eluent`, `Total_Loaded_Tb_in_System_mgL`, serta transformasi $\log_{10}$ untuk konsentrasi eluen, *loaded Tb*, dan waktu elusi.
 
@@ -181,7 +181,7 @@ Karena `selectivity_clean.csv` hanya memiliki **4 `Study_ID` unik per target**, 
 Seluruh *grid sweep* di `tb_ml_pipeline_stage4.py` dibatasi ketat di dalam rentang empiris `[min, max]` masing-masing `(Adsorbent_Type, FG_Family)` dan `Eluent_Category` agar tidak terjadi ekstrapolasi kondisi kimia yang tidak realistis:
 
 - **Adsorption (Composite Score & Pareto Front):** `Magnetic Biopolymer Nanocomposite` (`Carboxylate_Amine_Biopolymer`), `Effective_pH = 5.5`, dosis `1.4 g/L`, waktu kontak `120 menit`, suhu `45 °C`, `Initial_Tb_mgL = 30.0 mg/L` → prediksi **`Tb_Removal_pct = 81.20%`** dan **`Tb_Capacity_mgg = 36.04 mg/g`** (`Composite_Score = 0.7723`, *Pareto-optimal*).
-- **Selectivity:** `MOF` (`MOF_Coordination`), `Real_Leachate`, `Effective_pH = 4.0`, dosis `1.063 g/L`, waktu `300 menit`, suhu `20 °C`, `Initial_Tb_mgL = 0.75 mg/L` → prediksi **$\alpha_{\text{Tb/Eu}} \approx 37.9$** ($\log_{10}=1.579$) dan **$\alpha_{\text{Tb/La}} \approx 71.8$** ($\log_{10}=1.856$).
+- **Selectivity:** `MOF` (`MOF_Coordination`), `Real_Leachate`, `Effective_pH = 4.0`, dosis `1.063 g/L`, waktu `300 menit`, suhu `20 °C`, `Initial_Tb_mgL = 0.75 mg/L` → prediksi $\alpha_{\text{Tb/Eu}} \approx 37.9$ (dengan $\log_{10} = 1.579$) dan $\alpha_{\text{Tb/La}} \approx 71.8$ (dengan $\log_{10} = 1.856$).
 - **Desorption:** `Mineral_Acid` (`0.398–0.500 mol/L`) pada `Activated Carbon` (`Carbon_Cellulose_Hydroxyl`), waktu elusi `240 menit`, suhu `25 °C`, dosis `0.4 g/L`, `Loaded_Tb_mgg = 13.0 mg/g` → prediksi **`Tb_Desorption_Efficiency_pct = 79.66%`**.
 
 <p align="center">
