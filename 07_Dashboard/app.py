@@ -52,27 +52,15 @@ DES_MODEL_DIR = MODEL_DIR / "desorption_model"
 OPT_DIR = ROOT_DIR / "05_Optimization"
 VIZ_DIR = ROOT_DIR / "06_Visualization"
 
-# Pemetaan representatif untuk meneruskan input UI ke pipeline feature engineering Tahap 2
-FG_FAMILY_TO_TEXT = {
-    "Carbon_Cellulose_Hydroxyl": "Hydroxyl (-OH); Ester/Acetyl (C=O)",
-    "Carboxylate_Amine_Biopolymer": "Carboxyl (-COOH); Hydroxyl (-OH); Amino (-NH2); Amide",
-    "Carboxylate_Biopolymer": "Carboxyl (-COOH); Hydroxyl (-OH)",
-    "Inorganic_Silanol_Vanadate": "Silanol (Si-OH); Vanadate (V-OH; V=O)",
-    "MOF_Coordination": "Carboxyl (-COO-); Hydroxyl (u-OH); Fe-O-Co",
-    "Organophosphorus_DGA_CMPO": "CMPO (P=O; C=O); Diglycolamide (TODGA)",
-    "Phosphate_Biosorbent": "Phosphate; Carboxyl; Amino; Hydroxyl",
-}
-
-ELUENT_CATEGORY_TO_TEXT = {
-    "Mineral_Acid": "HNO3",
-    "Chelating_Agent": "Sodium citrate",
-    "Mixed_Acid_Chelator": "0.05 M EDTA + 0.3 M HCl",
-    "Salt_IonExchange": "NH4NO3",
-}
+SELECTIVITY_CAVEAT_TEXT = (
+    "Catatan metodologis selektivitas: prediksi Alpha_Tb/Eu dan Alpha_Tb/La bersifat "
+    "panduan komparatif/indikatif karena keterbatasan jumlah studi unik (n = 4 studi per target) "
+    "pada data latih selektivitas (LeaveOneGroupOut lintas-material R² < 0; interpolasi material dikenal R² ≈ 0.94–0.98)."
+)
 
 
 # =============================================================================
-# 1. PEMUATAN ARTEFAK & UTILITAS DATA
+# 1. PEMUATAN ARTEFAK & UTILITAS DATA DINAMIS
 # =============================================================================
 def _read_clean_csv(path: Path) -> pd.DataFrame:
     df = pd.read_csv(path)
@@ -115,7 +103,6 @@ def load_all_artifacts() -> dict:
         meta_file = mpath.with_name(f"{mpath.stem}_metadata.json")
         metas[key] = json.loads(meta_file.read_text(encoding="utf-8"))
 
-    # Juga muat model_metadata.json agregat per domain untuk verifikasi
     domain_metas = {
         "adsorption": json.loads((ADS_MODEL_DIR / "model_metadata.json").read_text(encoding="utf-8")),
         "selectivity": json.loads((SEL_MODEL_DIR / "model_metadata.json").read_text(encoding="utf-8")),
@@ -134,25 +121,67 @@ def get_cached_artifacts() -> dict:
 
 
 def _resolve_fg_text(ads_df: pd.DataFrame, adsorbent_type: str, fg_family: str) -> tuple[str, float]:
-    """Ambil string Functional_Group dan Particle_Size_um empiris sesuai pasangan material."""
+    """Ambil string Functional_Group dan Particle_Size_um empiris secara dinamis dari dataset."""
     sub = ads_df[(ads_df["Adsorbent_Type"] == adsorbent_type) & (ads_df["FG_Family"] == fg_family)]
     if sub.empty:
         sub = ads_df[ads_df["FG_Family"] == fg_family]
     if not sub.empty and sub["Functional_Group"].notna().any():
         fg_text = str(sub["Functional_Group"].mode().iloc[0])
     else:
-        fg_text = FG_FAMILY_TO_TEXT.get(fg_family, "Carboxyl (-COOH); Hydroxyl (-OH)")
+        fg_text = str(ads_df["Functional_Group"].dropna().mode().iloc[0])
 
-    ps_um = float(sub["Particle_Size_um"].median()) if not sub.empty and sub["Particle_Size_um"].notna().any() else float(ads_df["Particle_Size_um"].median())
+    ps_um = (
+        float(sub["Particle_Size_um"].median())
+        if not sub.empty and sub["Particle_Size_um"].notna().any()
+        else float(ads_df["Particle_Size_um"].median())
+    )
     return fg_text, ps_um
 
 
+def _resolve_eluent_text(des_df: pd.DataFrame, eluent_category: str) -> str:
+    """Ambil string Eluent_Type representatif secara dinamis dari dataset desorpsi."""
+    sub = des_df[des_df["Eluent_Category"] == eluent_category]
+    if not sub.empty and sub["Eluent_Type"].notna().any():
+        return str(sub["Eluent_Type"].mode().iloc[0])
+    return str(des_df["Eluent_Type"].dropna().mode().iloc[0])
+
+
+def _empirical_grid(series: pd.Series, n_pts: int, log_space: bool = False) -> np.ndarray:
+    """Hasilkan grid di dalam rentang empiris [min, max] yang diamati pada dataset."""
+    s = series.dropna().astype(float)
+    if s.empty:
+        return np.array([np.nan])
+    lo, hi = float(s.min()), float(s.max())
+    if np.isclose(lo, hi):
+        return np.array([lo])
+    if log_space and lo > 0 and hi > 0:
+        return np.unique(np.geomspace(lo, hi, n_pts))
+    return np.unique(np.linspace(lo, hi, n_pts))
+
+
+def _predict_batch(pipe: object, feat_df: pd.DataFrame, meta: dict) -> np.ndarray:
+    """Lakukan batch prediction untuk satu DataFrame penuh dengan clipping sesuai metadata."""
+    cols = meta["numeric_features"] + meta["categorical_features"]
+    preds = np.asarray(pipe.predict(feat_df[cols]), dtype=float)
+    clip_bounds = meta.get("clip_bounds")
+    if clip_bounds is not None:
+        lo = -np.inf if clip_bounds[0] is None else float(clip_bounds[0])
+        hi = np.inf if clip_bounds[1] is None else float(clip_bounds[1])
+        preds = np.clip(preds, lo, hi)
+    return preds
+
+
 # =============================================================================
-# 2. MESIN SIMULATOR END-TO-END & APPLICABILITY DOMAIN GUARDRAIL
+# 2. MESIN SIMULATOR END-TO-END, APPLICABILITY DOMAIN, & BATCH OPTIMIZERS
 # =============================================================================
-def build_simulator_frames(params: dict, ads_df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+def build_simulator_frames(
+    params: dict,
+    ads_df: pd.DataFrame,
+    des_df: pd.DataFrame,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Bangun fitur terrekayasa melalui fungsi resmi dari tb_ml_pipeline_stage2.py."""
     fg_text, ps_um = _resolve_fg_text(ads_df, params["Adsorbent_Type"], params["FG_Family"])
+    eluent_text = _resolve_eluent_text(des_df, params["Eluent_Category"])
 
     if params["Medium_Mode"] == "Strong Acid (Molarity)":
         notes_str = f"{params['Acid_Molarity_M']} M {params['Acid_Type']}"
@@ -161,7 +190,6 @@ def build_simulator_frames(params: dict, ads_df: pd.DataFrame) -> tuple[pd.DataF
         notes_str = ""
         raw_ph = float(params["pH"])
 
-    # Row mentah untuk Adsorpsi & Selektivitas
     raw_ads_row = pd.DataFrame([{
         "Adsorbent_Type": params["Adsorbent_Type"],
         "Functional_Group": fg_text,
@@ -174,20 +202,23 @@ def build_simulator_frames(params: dict, ads_df: pd.DataFrame) -> tuple[pd.DataF
         "Contact_Time_min": float(params["Contact_Time_min"]),
         "Adsorbent_Dose_gL": float(params["Adsorbent_Dose_gL"]),
         "Initial_Tb_mgL": float(params["Initial_Tb_mgL"]),
-        "Initial_Total_REE_mgL": float(params["Initial_Total_REE_mgL"]) if params["System_Type"] == "Multicomponent" else np.nan,
+        "Initial_Total_REE_mgL": (
+            float(params["Initial_Total_REE_mgL"])
+            if params["System_Type"] == "Multicomponent"
+            else np.nan
+        ),
         "Notes": notes_str,
     }])
 
     feat_ads = engineer_adsorption_selectivity(raw_ads_row.copy(), is_selectivity=False)
     feat_sel = engineer_adsorption_selectivity(raw_ads_row.copy(), is_selectivity=True)
 
-    # Row mentah untuk Desorpsi (coupling opsional dgn kapasitas Tb terprediksi)
     raw_des_row = pd.DataFrame([{
         "Adsorbent_Type": params["Adsorbent_Type"],
         "Functional_Group": fg_text,
         "Matrix": params["Matrix"],
         "Loaded_Tb_mgg": float(params["Loaded_Tb_mgg"]),
-        "Eluent_Type": ELUENT_CATEGORY_TO_TEXT[params["Eluent_Category"]],
+        "Eluent_Type": eluent_text,
         "Eluent_Concentration_molL": float(params["Eluent_Concentration_molL"]),
         "Elution_Temperature_C": float(params["Elution_Temperature_C"]),
         "Elution_Time_min": float(params["Elution_Time_min"]),
@@ -197,40 +228,28 @@ def build_simulator_frames(params: dict, ads_df: pd.DataFrame) -> tuple[pd.DataF
     return feat_ads, feat_sel, feat_des
 
 
-def _predict_single(pipe: object, feat_df: pd.DataFrame, meta: dict) -> float:
-    cols = meta["numeric_features"] + meta["categorical_features"]
-    pred = float(pipe.predict(feat_df[cols])[0])
-    clip_bounds = meta.get("clip_bounds")
-    if clip_bounds is not None:
-        lo = -np.inf if clip_bounds[0] is None else float(clip_bounds[0])
-        hi = np.inf if clip_bounds[1] is None else float(clip_bounds[1])
-        pred = float(np.clip(pred, lo, hi))
-    return pred
-
-
 def predict_end_to_end(params: dict, artifacts: dict) -> dict:
     """Jalankan prediksi berurutan Adsorption -> Selectivity -> Desorption."""
     models = artifacts["models"]
     metas = artifacts["metas"]
     ads_df = artifacts["ads_clean"]
+    des_df = artifacts["des_clean"]
 
-    # Langkah 1: Bangun fitur awal & prediksi Adsorpsi + Selektivitas
-    feat_ads, feat_sel, feat_des = build_simulator_frames(params, ads_df)
+    feat_ads, feat_sel, feat_des = build_simulator_frames(params, ads_df, des_df)
 
-    pred_removal = _predict_single(models["tb_removal"], feat_ads, metas["tb_removal"])
-    pred_capacity = _predict_single(models["tb_capacity"], feat_ads, metas["tb_capacity"])
+    pred_removal = float(_predict_batch(models["tb_removal"], feat_ads, metas["tb_removal"])[0])
+    pred_capacity = float(_predict_batch(models["tb_capacity"], feat_ads, metas["tb_capacity"])[0])
 
-    pred_log_eu = _predict_single(models["alpha_tb_eu"], feat_sel, metas["alpha_tb_eu"])
-    pred_log_la = _predict_single(models["alpha_tb_la"], feat_sel, metas["alpha_tb_la"])
+    pred_log_eu = float(_predict_batch(models["alpha_tb_eu"], feat_sel, metas["alpha_tb_eu"])[0])
+    pred_log_la = float(_predict_batch(models["alpha_tb_la"], feat_sel, metas["alpha_tb_la"])[0])
 
-    # Jika pengguna memilih kopel kapasitas adsorpsi -> Loaded_Tb_mgg desorpsi
     effective_loaded = float(params["Loaded_Tb_mgg"])
     if params.get("Couple_Capacity_To_Desorption", False):
         effective_loaded = max(pred_capacity, 0.05)
         coupled_params = dict(params, Loaded_Tb_mgg=effective_loaded)
-        _, _, feat_des = build_simulator_frames(coupled_params, ads_df)
+        _, _, feat_des = build_simulator_frames(coupled_params, ads_df, des_df)
 
-    pred_desorption = _predict_single(models["tb_desorption"], feat_des, metas["tb_desorption"])
+    pred_desorption = float(_predict_batch(models["tb_desorption"], feat_des, metas["tb_desorption"])[0])
 
     return {
         "Tb_Removal_pct": round(pred_removal, 2),
@@ -250,9 +269,12 @@ def predict_end_to_end(params: dict, artifacts: dict) -> dict:
     }
 
 
-def check_applicability_domain(params: dict, sim_out: dict, artifacts: dict) -> list[dict]:
-    """Periksa apakah input user berada di luar rentang empiris (min-max) per FG_Family / Eluent_Category."""
-    warnings_list: list[dict] = []
+def check_applicability_domain(params: dict, sim_out: dict, artifacts: dict) -> dict[str, list[dict]]:
+    """Periksa Applicability Domain secara terpisah per tahap: Adsorption, Desorption, Selectivity."""
+    ads_warnings: list[dict] = []
+    des_warnings: list[dict] = []
+    sel_warnings: list[dict] = []
+
     ads_df = artifacts["ads_clean"]
     sel_df = artifacts["sel_clean"]
     des_df = artifacts["des_clean"]
@@ -260,13 +282,13 @@ def check_applicability_domain(params: dict, sim_out: dict, artifacts: dict) -> 
     fg_fam = params["FG_Family"]
     eluent_cat = params["Eluent_Category"]
 
-    def _check_bounds(domain: str, sub_df: pd.DataFrame, col: str, val: float, unit: str = "") -> None:
+    def _check_bounds(target_list: list[dict], domain: str, sub_df: pd.DataFrame, col: str, val: float, unit: str = "") -> None:
         s = sub_df[col].dropna()
         if s.empty or not np.isfinite(val):
             return
         lo, hi = float(s.min()), float(s.max())
         if val < lo - 1e-6 or val > hi + 1e-6:
-            warnings_list.append({
+            target_list.append({
                 "Domain": domain,
                 "Parameter": col,
                 "Input": f"{val:.4g}",
@@ -274,66 +296,523 @@ def check_applicability_domain(params: dict, sim_out: dict, artifacts: dict) -> 
                 "Status": "OUT_OF_DOMAIN",
             })
 
-    # 1. Domain Adsorpsi per FG_Family
+    # 1. Adsorption Domain per FG_Family
     ads_fg = ads_df[ads_df["FG_Family"] == fg_fam]
     if ads_fg.empty:
-        warnings_list.append({
+        ads_warnings.append({
             "Domain": "Adsorption",
             "Parameter": "FG_Family",
-            "Input": fg_fam,
-            "Empirical_Range": str(sorted(ads_df["FG_Family"].unique())),
+            "Input": str(fg_fam),
+            "Empirical_Range": ", ".join(sorted(ads_df["FG_Family"].unique())),
             "Status": "UNSEEN_CATEGORY",
         })
     else:
-        _check_bounds(f"Adsorption ({fg_fam})", ads_fg, "Effective_pH", float(sim_out["Effective_pH"]))
-        _check_bounds(f"Adsorption ({fg_fam})", ads_fg, "Acid_Molarity_M", float(sim_out["feat_ads"]["Acid_Molarity_M"].iloc[0]), "M")
-        _check_bounds(f"Adsorption ({fg_fam})", ads_fg, "Temperature_C", float(params["Temperature_C"]), "°C")
-        _check_bounds(f"Adsorption ({fg_fam})", ads_fg, "Contact_Time_min", float(params["Contact_Time_min"]), "min")
-        _check_bounds(f"Adsorption ({fg_fam})", ads_fg, "Adsorbent_Dose_gL", float(params["Adsorbent_Dose_gL"]), "g/L")
-        _check_bounds(f"Adsorption ({fg_fam})", ads_fg, "Initial_Tb_mgL", float(params["Initial_Tb_mgL"]), "mg/L")
-        _check_bounds(f"Adsorption ({fg_fam})", ads_fg, "Tb_Loading_Ceiling_mgg", float(sim_out["Tb_Loading_Ceiling_mgg"]), "mg/g")
+        _check_bounds(ads_warnings, f"Adsorption ({fg_fam})", ads_fg, "Effective_pH", float(sim_out["Effective_pH"]))
+        _check_bounds(ads_warnings, f"Adsorption ({fg_fam})", ads_fg, "Acid_Molarity_M", float(sim_out["feat_ads"]["Acid_Molarity_M"].iloc[0]), "M")
+        _check_bounds(ads_warnings, f"Adsorption ({fg_fam})", ads_fg, "Temperature_C", float(params["Temperature_C"]), "°C")
+        _check_bounds(ads_warnings, f"Adsorption ({fg_fam})", ads_fg, "Contact_Time_min", float(params["Contact_Time_min"]), "min")
+        _check_bounds(ads_warnings, f"Adsorption ({fg_fam})", ads_fg, "Adsorbent_Dose_gL", float(params["Adsorbent_Dose_gL"]), "g/L")
+        _check_bounds(ads_warnings, f"Adsorption ({fg_fam})", ads_fg, "Initial_Tb_mgL", float(params["Initial_Tb_mgL"]), "mg/L")
+        _check_bounds(ads_warnings, f"Adsorption ({fg_fam})", ads_fg, "Tb_Loading_Ceiling_mgg", float(sim_out["Tb_Loading_Ceiling_mgg"]), "mg/g")
 
-    # 2. Domain Selektivitas per FG_Family
-    sel_fg = sel_df[sel_df["FG_Family"] == fg_fam]
-    if sel_fg.empty:
-        warnings_list.append({
-            "Domain": "Selectivity",
-            "Parameter": "FG_Family",
-            "Input": fg_fam,
-            "Empirical_Range": ", ".join(sorted(sel_df["FG_Family"].unique())),
-            "Status": "EXTRAPOLATION_MATERIAL",
-        })
-    else:
-        _check_bounds(f"Selectivity ({fg_fam})", sel_fg, "Effective_pH", float(sim_out["Effective_pH"]))
-        _check_bounds(f"Selectivity ({fg_fam})", sel_fg, "Adsorbent_Dose_gL", float(params["Adsorbent_Dose_gL"]), "g/L")
-        _check_bounds(f"Selectivity ({fg_fam})", sel_fg, "Initial_Tb_mgL", float(params["Initial_Tb_mgL"]), "mg/L")
-
-    # 3. Domain Desorpsi per Eluent_Category
+    # 2. Desorption Domain per Eluent_Category & FG_Family
     des_el = des_df[des_df["Eluent_Category"] == eluent_cat]
     if des_el.empty:
-        warnings_list.append({
+        des_warnings.append({
             "Domain": "Desorption",
             "Parameter": "Eluent_Category",
-            "Input": eluent_cat,
+            "Input": str(eluent_cat),
             "Empirical_Range": ", ".join(sorted(des_df["Eluent_Category"].unique())),
             "Status": "UNSEEN_CATEGORY",
         })
     else:
-        _check_bounds(f"Desorption ({eluent_cat})", des_el, "Eluent_Concentration_molL", float(params["Eluent_Concentration_molL"]), "mol/L")
-        _check_bounds(f"Desorption ({eluent_cat})", des_el, "Elution_Time_min", float(params["Elution_Time_min"]), "min")
-        _check_bounds(f"Desorption ({eluent_cat})", des_el, "Elution_Temperature_C", float(params["Elution_Temperature_C"]), "°C")
-        _check_bounds(f"Desorption ({eluent_cat})", des_el, "Loaded_Tb_mgg", float(sim_out["Effective_Loaded_Tb_mgg"]), "mg/g")
+        _check_bounds(des_warnings, f"Desorption ({eluent_cat})", des_el, "Eluent_Concentration_molL", float(params["Eluent_Concentration_molL"]), "mol/L")
+        _check_bounds(des_warnings, f"Desorption ({eluent_cat})", des_el, "Elution_Time_min", float(params["Elution_Time_min"]), "min")
+        _check_bounds(des_warnings, f"Desorption ({eluent_cat})", des_el, "Elution_Temperature_C", float(params["Elution_Temperature_C"]), "°C")
+        _check_bounds(des_warnings, f"Desorption ({eluent_cat})", des_el, "Loaded_Tb_mgg", float(sim_out["Effective_Loaded_Tb_mgg"]), "mg/g")
 
     if fg_fam not in set(des_df["FG_Family"].unique()):
-        warnings_list.append({
+        des_warnings.append({
             "Domain": "Desorption",
             "Parameter": "FG_Family",
-            "Input": fg_fam,
+            "Input": str(fg_fam),
             "Empirical_Range": ", ".join(sorted(des_df["FG_Family"].unique())),
             "Status": "EXTRAPOLATION_MATERIAL",
         })
 
-    return warnings_list
+    # 3. Selectivity Domain per FG_Family (Indicative Only)
+    sel_fg = sel_df[sel_df["FG_Family"] == fg_fam]
+    if sel_fg.empty:
+        sel_warnings.append({
+            "Domain": "Selectivity",
+            "Parameter": "FG_Family",
+            "Input": str(fg_fam),
+            "Empirical_Range": ", ".join(sorted(sel_df["FG_Family"].unique())),
+            "Status": "EXTRAPOLATION_MATERIAL",
+        })
+    else:
+        _check_bounds(sel_warnings, f"Selectivity ({fg_fam})", sel_fg, "Effective_pH", float(sim_out["Effective_pH"]))
+        _check_bounds(sel_warnings, f"Selectivity ({fg_fam})", sel_fg, "Adsorbent_Dose_gL", float(params["Adsorbent_Dose_gL"]), "g/L")
+        _check_bounds(sel_warnings, f"Selectivity ({fg_fam})", sel_fg, "Initial_Tb_mgL", float(params["Initial_Tb_mgL"]), "mg/L")
+
+    return {
+        "adsorption": ads_warnings,
+        "desorption": des_warnings,
+        "selectivity": sel_warnings,
+        "all": ads_warnings + des_warnings + sel_warnings,
+    }
+
+
+@st.cache_data(show_spinner="Menjalankan batch What-If pH Sweep...", max_entries=64)
+def run_ph_sensitivity_sweep(
+    ads_type: str,
+    fg_family: str,
+    acid_type: str,
+    matrix_val: str,
+    sys_type: str,
+    temp_c: float,
+    contact_time_min: float,
+    dose_gl: float,
+    init_tb: float,
+    init_tot_ree: float,
+    _artifacts: dict,
+) -> pd.DataFrame:
+    """Jalankan pH sensitivity sweep menggunakan batch prediction satu DataFrame."""
+    ads_df = _artifacts["ads_clean"]
+    models = _artifacts["models"]
+    metas = _artifacts["metas"]
+
+    fg_text, ps_um = _resolve_fg_text(ads_df, ads_type, fg_family)
+    ads_fg = ads_df[ads_df["FG_Family"] == fg_family]
+    ph_lo = float(ads_fg["Effective_pH"].min()) if not ads_fg.empty else 1.0
+    ph_hi = float(ads_fg["Effective_pH"].max()) if not ads_fg.empty else 8.0
+    if np.isclose(ph_lo, ph_hi):
+        ph_lo, ph_hi = max(0.5, ph_lo - 1.0), min(8.5, ph_hi + 1.0)
+    ph_grid = np.linspace(ph_lo, ph_hi, 15)
+
+    rows = []
+    for pv in ph_grid:
+        if pv < 1.0:
+            acid_m = float(10.0 ** (-pv))
+            a_type = "HNO3" if acid_type == "None" else acid_type
+            notes_str = f"{acid_m:.4f} M {a_type}"
+            raw_ph = np.nan
+        else:
+            notes_str = ""
+            raw_ph = float(pv)
+        rows.append({
+            "Adsorbent_Type": ads_type,
+            "Functional_Group": fg_text,
+            "Particle_Size_Value": ps_um,
+            "Particle_Size_Unit": "um",
+            "System_Type": sys_type,
+            "Matrix": matrix_val,
+            "pH": raw_ph,
+            "Temperature_C": float(temp_c),
+            "Contact_Time_min": float(contact_time_min),
+            "Adsorbent_Dose_gL": float(dose_gl),
+            "Initial_Tb_mgL": float(init_tb),
+            "Initial_Total_REE_mgL": float(init_tot_ree) if sys_type == "Multicomponent" else np.nan,
+            "Notes": notes_str,
+        })
+
+    feat_batch = engineer_adsorption_selectivity(pd.DataFrame(rows), is_selectivity=False)
+    rem_preds = _predict_batch(models["tb_removal"], feat_batch, metas["tb_removal"])
+    cap_preds = _predict_batch(models["tb_capacity"], feat_batch, metas["tb_capacity"])
+
+    return pd.DataFrame({
+        "Effective_pH": np.round(ph_grid, 2),
+        "Pred_Tb_Removal_pct": np.round(rem_preds, 2),
+        "Pred_Tb_Capacity_mgg": np.round(cap_preds, 2),
+    })
+
+
+@st.cache_data(show_spinner="Menjalankan Automated Elution Sweep (batch)...", max_entries=64)
+def run_automated_elution_sweep(
+    ads_type: str,
+    fg_family: str,
+    matrix_val: str,
+    dose_gl: float,
+    pred_removal_pct: float,
+    effective_loaded_tb_mgg: float,
+    ads_in_domain: bool,
+    _artifacts: dict,
+) -> pd.DataFrame:
+    """Uji seluruh variasi Eluent_Category, konsentrasi, waktu, dan suhu dalam 1 batch DataFrame."""
+    ads_df = _artifacts["ads_clean"]
+    des_df = _artifacts["des_clean"]
+    models = _artifacts["models"]
+    metas = _artifacts["metas"]
+
+    fg_text, _ = _resolve_fg_text(ads_df, ads_type, fg_family)
+    fg_in_des = fg_family in set(des_df["FG_Family"].unique())
+    global_med_time = float(des_df["Elution_Time_min"].median())
+
+    raw_rows = []
+    meta_rows = []
+
+    for eluent_cat in sorted(des_df["Eluent_Category"].dropna().unique()):
+        des_el = des_df[des_df["Eluent_Category"] == eluent_cat]
+        eluent_text = _resolve_eluent_text(des_df, eluent_cat)
+
+        conc_grid = _empirical_grid(des_el["Eluent_Concentration_molL"], 5, log_space=True)
+        time_series = des_el["Elution_Time_min"] if des_el["Elution_Time_min"].notna().any() else pd.Series([global_med_time])
+        time_grid = _empirical_grid(time_series, 5, log_space=True)
+        temp_grid = _empirical_grid(des_el["Elution_Temperature_C"], 3)
+
+        loaded_min = float(des_el["Loaded_Tb_mgg"].min())
+        loaded_max = float(des_el["Loaded_Tb_mgg"].max())
+        loaded_ok = (effective_loaded_tb_mgg >= loaded_min - 1e-6) and (effective_loaded_tb_mgg <= loaded_max + 1e-6)
+        des_in_dom = bool(fg_in_des and loaded_ok)
+
+        for conc in conc_grid:
+            for t_min in time_grid:
+                for t_c in temp_grid:
+                    raw_rows.append({
+                        "Adsorbent_Type": ads_type,
+                        "Functional_Group": fg_text,
+                        "Matrix": matrix_val,
+                        "Loaded_Tb_mgg": float(effective_loaded_tb_mgg),
+                        "Eluent_Type": eluent_text,
+                        "Eluent_Concentration_molL": float(conc),
+                        "Elution_Temperature_C": float(t_c),
+                        "Elution_Time_min": float(t_min),
+                        "Adsorbent_Dose_gL": float(dose_gl),
+                    })
+                    meta_rows.append({
+                        "Eluent_Category": eluent_cat,
+                        "Eluent_Concentration_molL": round(float(conc), 4),
+                        "Elution_Time_min": round(float(t_min), 1),
+                        "Elution_Temperature_C": round(float(t_c), 1),
+                        "Loaded_Tb_mgg": round(float(effective_loaded_tb_mgg), 3),
+                        "Desorption_In_Domain": des_in_dom,
+                        "Zero_Extrapolation_Ads_Des": bool(ads_in_domain and des_in_dom),
+                    })
+
+    if not raw_rows:
+        return pd.DataFrame()
+
+    feat_des_batch = engineer_desorption(pd.DataFrame(raw_rows))
+    des_preds = _predict_batch(models["tb_desorption"], feat_des_batch, metas["tb_desorption"])
+
+    res_df = pd.DataFrame(meta_rows)
+    res_df["Pred_Tb_Removal_pct"] = round(float(pred_removal_pct), 2)
+    res_df["Pred_Tb_Desorption_pct"] = np.round(des_preds, 2)
+    res_df["Est_Net_Recovery_pct"] = np.round((float(pred_removal_pct) * des_preds) / 100.0, 2)
+    res_df["Domain_Guardrail"] = np.where(
+        res_df["Zero_Extrapolation_Ads_Des"],
+        "IN-DOMAIN (0 Extrapolation)",
+        np.where(res_df["Desorption_In_Domain"], "ADSORPTION EXTRAPOLATION", "DESORPTION EXTRAPOLATION"),
+    )
+
+    res_df = res_df.sort_values(
+        ["Zero_Extrapolation_Ads_Des", "Est_Net_Recovery_pct", "Eluent_Concentration_molL", "Elution_Time_min"],
+        ascending=[False, False, True, True],
+    ).reset_index(drop=True)
+    res_df.insert(0, "Rank", range(1, len(res_df) + 1))
+    return res_df
+
+
+@st.cache_data(show_spinner="Menjalankan End-to-End Integrated Optimization (Same Material)...", max_entries=8)
+def run_integrated_end_to_end_optimization(_artifacts: dict) -> pd.DataFrame:
+    """
+    Cari Top-10 kombinasi End-to-End menggunakan material (Adsorbent_Type & FG_Family)
+    yang SAMA dari adsorpsi hingga desorpsi, memaksimalkan Est_Net_Recovery_pct
+    dengan constraint 0 ekstrapolasi pada domain Adsorption dan Desorption.
+    """
+    ads_df = _artifacts["ads_clean"]
+    des_df = _artifacts["des_clean"]
+    models = _artifacts["models"]
+    metas = _artifacts["metas"]
+
+    ads_pairs = set(zip(ads_df["Adsorbent_Type"], ads_df["FG_Family"]))
+    des_pairs = set(zip(des_df["Adsorbent_Type"], des_df["FG_Family"]))
+    shared_pairs = sorted(ads_pairs & des_pairs)
+
+    global_med_temp = float(ads_df["Temperature_C"].median())
+    global_med_c0 = float(ads_df["Initial_Tb_mgL"].median())
+    global_med_des_time = float(des_df["Elution_Time_min"].median())
+
+    # Tahap 1: Bangun seluruh kandidat adsorpsi dalam 1 batch DataFrame untuk material yang sama
+    ads_raw_rows = []
+    ads_meta_rows = []
+
+    for ads_type, fg_fam in shared_pairs:
+        ads_sub = ads_df[(ads_df["Adsorbent_Type"] == ads_type) & (ads_df["FG_Family"] == fg_fam)]
+        fg_text, ps_um = _resolve_fg_text(ads_df, ads_type, fg_fam)
+
+        temp_grid = _empirical_grid(
+            ads_sub["Temperature_C"] if ads_sub["Temperature_C"].notna().any() else pd.Series([global_med_temp]),
+            3,
+        )
+        dose_grid = _empirical_grid(ads_sub["Adsorbent_Dose_gL"], 3, log_space=True)
+        time_grid = _empirical_grid(ads_sub["Contact_Time_min"], 3, log_space=True)
+        c0_grid = _empirical_grid(
+            ads_sub["Initial_Tb_mgL"] if ads_sub["Initial_Tb_mgL"].notna().any() else pd.Series([global_med_c0]),
+            3,
+            log_space=True,
+        )
+
+        ceil_s = ads_sub["Tb_Loading_Ceiling_mgg"].dropna()
+        ceil_lo = float(ceil_s.min()) if not ceil_s.empty else 0.0
+        ceil_hi = float(ceil_s.max()) if not ceil_s.empty else np.inf
+
+        acid_regimes = []
+        non_acid = ads_sub[ads_sub["Acid_Molarity_M"] == 0]
+        if not non_acid.empty and non_acid["Effective_pH"].notna().any():
+            for ph_v in _empirical_grid(non_acid["Effective_pH"], 4):
+                acid_regimes.append((float(ph_v), 0.0, "None", ""))
+
+        pos_acid = ads_sub[ads_sub["Acid_Molarity_M"] > 0]
+        if not pos_acid.empty:
+            a_mode = str(pos_acid["Acid_Type"].mode().iloc[0])
+            for m_v in _empirical_grid(pos_acid["Acid_Molarity_M"], 3, log_space=True):
+                acid_regimes.append((float(-np.log10(m_v)), float(m_v), a_mode, f"{m_v:.4f} M {a_mode}"))
+
+        if not acid_regimes:
+            acid_regimes.append((float(ads_df["Effective_pH"].median()), 0.0, "None", ""))
+
+        # Kombinasi (System_Type, Matrix) empiris yang muncul pada material ini
+        sys_mat_combos = []
+        for (st_val, mat_val), sm_grp in ads_sub.groupby(["System_Type", "Matrix"]):
+            tot_med = (
+                float(sm_grp["Initial_Total_REE_mgL"].median())
+                if sm_grp["Initial_Total_REE_mgL"].notna().any()
+                else np.nan
+            )
+            sys_mat_combos.append((str(st_val), str(mat_val), tot_med))
+
+        for eff_ph, acid_m, acid_type, notes_str in acid_regimes:
+            for dose in dose_grid:
+                for t_min in time_grid:
+                    for temp_c in temp_grid:
+                        for c0 in c0_grid:
+                            ceiling = c0 / dose
+                            if ceiling < ceil_lo - 1e-6 or ceiling > ceil_hi + 1e-6:
+                                continue
+                            for st_val, mat_val, tot_med in sys_mat_combos:
+                                tot_ree = max(tot_med, c0) if (st_val == "Multicomponent" and np.isfinite(tot_med)) else np.nan
+                                ads_raw_rows.append({
+                                    "Adsorbent_Type": ads_type,
+                                    "Functional_Group": fg_text,
+                                    "Particle_Size_Value": ps_um,
+                                    "Particle_Size_Unit": "um",
+                                    "System_Type": st_val,
+                                    "Matrix": mat_val,
+                                    "pH": np.nan if acid_m > 0 else eff_ph,
+                                    "Temperature_C": float(temp_c),
+                                    "Contact_Time_min": float(t_min),
+                                    "Adsorbent_Dose_gL": float(dose),
+                                    "Initial_Tb_mgL": float(c0),
+                                    "Initial_Total_REE_mgL": tot_ree,
+                                    "Notes": notes_str,
+                                })
+                                ads_meta_rows.append({
+                                    "Adsorbent_Type": ads_type,
+                                    "FG_Family": fg_fam,
+                                    "Functional_Group": fg_text,
+                                    "Matrix": mat_val,
+                                    "System_Type": st_val,
+                                    "Acid_Type": acid_type,
+                                    "Effective_pH": round(eff_ph, 2),
+                                    "Acid_Molarity_M": round(acid_m, 3),
+                                    "Adsorbent_Dose_gL": round(float(dose), 3),
+                                    "Contact_Time_min": round(float(t_min), 1),
+                                    "Temperature_C": round(float(temp_c), 1),
+                                    "Initial_Tb_mgL": round(float(c0), 2),
+                                    "Tb_Loading_Ceiling_mgg": round(float(ceiling), 2),
+                                })
+
+    if not ads_raw_rows:
+        return pd.DataFrame()
+
+    raw_ads_df = pd.DataFrame(ads_raw_rows)
+    feat_ads_batch = engineer_adsorption_selectivity(raw_ads_df.copy(), is_selectivity=False)
+    feat_sel_batch = engineer_adsorption_selectivity(raw_ads_df.copy(), is_selectivity=True)
+
+    ads_eval_df = pd.DataFrame(ads_meta_rows)
+    ads_eval_df["Pred_Tb_Removal_pct"] = _predict_batch(models["tb_removal"], feat_ads_batch, metas["tb_removal"])
+    ads_eval_df["Pred_Tb_Capacity_mgg"] = _predict_batch(models["tb_capacity"], feat_ads_batch, metas["tb_capacity"])
+    ads_eval_df["Pred_log10_Alpha_Tb_Eu"] = _predict_batch(models["alpha_tb_eu"], feat_sel_batch, metas["alpha_tb_eu"])
+    ads_eval_df["Pred_log10_Alpha_Tb_La"] = _predict_batch(models["alpha_tb_la"], feat_sel_batch, metas["alpha_tb_la"])
+
+    # Ambil kandidat adsorpsi terbaik per material (top removal & top capacity) agar batch desorpsi tetap sangat cepat
+    top_ads_chunks = []
+    for (_, _), grp in ads_eval_df.groupby(["Adsorbent_Type", "FG_Family"]):
+        top_r = grp.nlargest(10, "Pred_Tb_Removal_pct")
+        top_c = grp.nlargest(6, "Pred_Tb_Capacity_mgg")
+        top_ads_chunks.append(pd.concat([top_r, top_c]).drop_duplicates())
+    shortlisted_ads = pd.concat(top_ads_chunks, ignore_index=True)
+
+    # Tahap 2: Pasangkan dengan kondisi desorpsi untuk material SAMA, ketat di dalam empirical bounds
+    des_raw_rows = []
+    e2e_meta_rows = []
+
+    for _, arow in shortlisted_ads.iterrows():
+        ads_type = arow["Adsorbent_Type"]
+        fg_fam = arow["FG_Family"]
+        des_mat = des_df[(des_df["Adsorbent_Type"] == ads_type) & (des_df["FG_Family"] == fg_fam)]
+        loaded_tb = max(float(arow["Pred_Tb_Capacity_mgg"]), 0.05)
+
+        for eluent_cat, des_sub in des_mat.groupby("Eluent_Category"):
+            # Constraint ketat: Loaded_Tb_mgg hasil adsorpsi wajib masuk rentang empiris Eluent_Category
+            des_el_global = des_df[des_df["Eluent_Category"] == eluent_cat]
+            l_lo, l_hi = float(des_el_global["Loaded_Tb_mgg"].min()), float(des_el_global["Loaded_Tb_mgg"].max())
+            if loaded_tb < l_lo - 1e-6 or loaded_tb > l_hi + 1e-6:
+                continue
+
+            eluent_text = _resolve_eluent_text(des_df, str(eluent_cat))
+            conc_grid = _empirical_grid(des_sub["Eluent_Concentration_molL"], 4, log_space=True)
+            time_series = des_sub["Elution_Time_min"] if des_sub["Elution_Time_min"].notna().any() else pd.Series([global_med_des_time])
+            time_grid = _empirical_grid(time_series, 4, log_space=True)
+            temp_grid = _empirical_grid(des_sub["Elution_Temperature_C"], 2)
+
+            # Gunakan dosis adsorpsi jika masuk rentang empiris desorpsi material, else median dosis desorpsi material
+            d_lo, d_hi = float(des_sub["Adsorbent_Dose_gL"].min()), float(des_sub["Adsorbent_Dose_gL"].max())
+            des_dose = float(arow["Adsorbent_Dose_gL"])
+            if des_dose < d_lo - 1e-6 or des_dose > d_hi + 1e-6:
+                des_dose = float(des_sub["Adsorbent_Dose_gL"].median())
+
+            for conc in conc_grid:
+                for e_time in time_grid:
+                    for e_temp in temp_grid:
+                        des_raw_rows.append({
+                            "Adsorbent_Type": ads_type,
+                            "Functional_Group": arow["Functional_Group"],
+                            "Matrix": arow["Matrix"],
+                            "Loaded_Tb_mgg": loaded_tb,
+                            "Eluent_Type": eluent_text,
+                            "Eluent_Concentration_molL": float(conc),
+                            "Elution_Temperature_C": float(e_temp),
+                            "Elution_Time_min": float(e_time),
+                            "Adsorbent_Dose_gL": des_dose,
+                        })
+                        e2e_meta_rows.append({
+                            "Adsorbent_Type": ads_type,
+                            "FG_Family": fg_fam,
+                            "Matrix": arow["Matrix"],
+                            "Effective_pH": arow["Effective_pH"],
+                            "Adsorbent_Dose_gL": arow["Adsorbent_Dose_gL"],
+                            "Contact_Time_min": arow["Contact_Time_min"],
+                            "Temperature_C": arow["Temperature_C"],
+                            "Initial_Tb_mgL": arow["Initial_Tb_mgL"],
+                            "Eluent_Category": str(eluent_cat),
+                            "Eluent_Concentration_molL": round(float(conc), 4),
+                            "Elution_Time_min": round(float(e_time), 1),
+                            "Elution_Temperature_C": round(float(e_temp), 1),
+                            "Pred_Tb_Removal_pct": round(float(arow["Pred_Tb_Removal_pct"]), 2),
+                            "Pred_Tb_Capacity_mgg": round(float(arow["Pred_Tb_Capacity_mgg"]), 2),
+                            "Pred_Alpha_Tb_Eu_Indicative": round(float(10.0 ** arow["Pred_log10_Alpha_Tb_Eu"]), 2),
+                            "Pred_Alpha_Tb_La_Indicative": round(float(10.0 ** arow["Pred_log10_Alpha_Tb_La"]), 2),
+                        })
+
+    if not des_raw_rows:
+        return pd.DataFrame()
+
+    feat_des_batch = engineer_desorption(pd.DataFrame(des_raw_rows))
+    des_preds = _predict_batch(models["tb_desorption"], feat_des_batch, metas["tb_desorption"])
+
+    e2e_df = pd.DataFrame(e2e_meta_rows)
+    e2e_df["Pred_Tb_Desorption_pct"] = np.round(des_preds, 2)
+    e2e_df["Est_Net_Recovery_pct"] = np.round(
+        (e2e_df["Pred_Tb_Removal_pct"] * e2e_df["Pred_Tb_Desorption_pct"]) / 100.0, 2
+    )
+    e2e_df["Domain_Status"] = "IN-DOMAIN (Ads & Des)"
+
+    e2e_df = e2e_df.sort_values(
+        ["Est_Net_Recovery_pct", "Pred_Tb_Capacity_mgg", "Eluent_Concentration_molL", "Elution_Time_min"],
+        ascending=[False, False, True, True],
+    ).drop_duplicates(
+        subset=[
+            "Adsorbent_Type", "FG_Family", "Effective_pH", "Adsorbent_Dose_gL",
+            "Initial_Tb_mgL", "Eluent_Category", "Eluent_Concentration_molL", "Elution_Time_min",
+        ]
+    ).head(10).reset_index(drop=True)
+    e2e_df.insert(0, "Rank", range(1, len(e2e_df) + 1))
+    return e2e_df
+
+
+def build_paper_ready_export(
+    params: dict,
+    sim_out: dict,
+    ad_result: dict[str, list[dict]],
+) -> tuple[str, str]:
+    """Hasilkan ringkasan simulasi aktif dalam format CSV dan Markdown siap paper ilmiah."""
+    ads_status = "IN-DOMAIN" if not ad_result["adsorption"] else f"EXTRAPOLATION ({len(ad_result['adsorption'])} params)"
+    des_status = "IN-DOMAIN" if not ad_result["desorption"] else f"EXTRAPOLATION ({len(ad_result['desorption'])} params)"
+    sel_status = (
+        "IN-DOMAIN (Indicative Only)"
+        if not ad_result["selectivity"]
+        else f"EXTRAPOLATION ({len(ad_result['selectivity'])} params — Indicative Only)"
+    )
+
+    summary_rows = [
+        ("Input — Material", "Adsorbent_Type", params["Adsorbent_Type"], ""),
+        ("Input — Material", "FG_Family", params["FG_Family"], ""),
+        ("Input — Adsorption", "Medium_Mode", params["Medium_Mode"], ""),
+        ("Input — Adsorption", "Effective_pH", sim_out["Effective_pH"], "pH units"),
+        ("Input — Adsorption", "Acid_Type", params["Acid_Type"], ""),
+        ("Input — Adsorption", "Acid_Molarity_M", params["Acid_Molarity_M"], "mol/L"),
+        ("Input — Adsorption", "Matrix", params["Matrix"], ""),
+        ("Input — Adsorption", "System_Type", params["System_Type"], ""),
+        ("Input — Adsorption", "Temperature_C", params["Temperature_C"], "°C"),
+        ("Input — Adsorption", "Contact_Time_min", params["Contact_Time_min"], "min"),
+        ("Input — Adsorption", "Adsorbent_Dose_gL", params["Adsorbent_Dose_gL"], "g/L"),
+        ("Input — Adsorption", "Initial_Tb_mgL", params["Initial_Tb_mgL"], "mg/L"),
+        ("Input — Adsorption", "Initial_Total_REE_mgL", params["Initial_Total_REE_mgL"], "mg/L"),
+        ("Input — Adsorption", "Tb_Loading_Ceiling_mgg", sim_out["Tb_Loading_Ceiling_mgg"], "mg/g"),
+        ("Input — Desorption", "Eluent_Category", params["Eluent_Category"], ""),
+        ("Input — Desorption", "Eluent_Concentration_molL", params["Eluent_Concentration_molL"], "mol/L"),
+        ("Input — Desorption", "Elution_Time_min", params["Elution_Time_min"], "min"),
+        ("Input — Desorption", "Elution_Temperature_C", params["Elution_Temperature_C"], "°C"),
+        ("Input — Desorption", "Effective_Loaded_Tb_mgg", sim_out["Effective_Loaded_Tb_mgg"], "mg/g"),
+        ("Predicted Output", "Tb_Removal_pct", sim_out["Tb_Removal_pct"], "%"),
+        ("Predicted Output", "Tb_Capacity_mgg", sim_out["Tb_Capacity_mgg"], "mg/g"),
+        ("Predicted Output", "Tb_Desorption_Efficiency_pct", sim_out["Tb_Desorption_Efficiency_pct"], "%"),
+        ("Predicted Output", "Est_Net_Recovery_pct", sim_out["Net_Recovery_pct"], "%"),
+        ("Predicted Output (Indicative)", "Alpha_Tb_Eu", sim_out["Alpha_Tb_Eu"], f"log10 = {sim_out['log10_Alpha_Tb_Eu']} (n=4 studies, indicative only)"),
+        ("Predicted Output (Indicative)", "Alpha_Tb_La", sim_out["Alpha_Tb_La"], f"log10 = {sim_out['log10_Alpha_Tb_La']} (n=4 studies, indicative only)"),
+        ("Applicability Domain", "Adsorption_Domain", ads_status, ""),
+        ("Applicability Domain", "Desorption_Domain", des_status, ""),
+        ("Applicability Domain", "Selectivity_Domain", sel_status, "Indicative Only"),
+    ]
+    export_df = pd.DataFrame(summary_rows, columns=["Section", "Parameter", "Value", "Unit_or_Notes"])
+    csv_str = export_df.to_csv(index=False)
+
+    md_lines = [
+        "# PHOSPHOR-RESCUE-ML — Paper-Ready Simulation Summary",
+        "",
+        "## 1. Operating & Material Input Parameters",
+        "",
+        "| Stage | Parameter | Value | Unit / Notes |",
+        "|---|---|---|---|",
+    ]
+    for sec, param, val, note in summary_rows:
+        if sec.startswith("Input"):
+            md_lines.append(f"| {sec} | `{param}` | {val} | {note} |")
+
+    md_lines.extend([
+        "",
+        "## 2. Predicted End-to-End Performance",
+        "",
+        "| Metric | Predicted Value | Unit / Notes |",
+        "|---|---:|---|",
+        f"| **Tb Removal Efficiency** | `{sim_out['Tb_Removal_pct']:.2f}` | % |",
+        f"| **Tb Uptake Capacity** | `{sim_out['Tb_Capacity_mgg']:.2f}` | mg/g |",
+        f"| **Tb Desorption Efficiency** | `{sim_out['Tb_Desorption_Efficiency_pct']:.2f}` | % |",
+        f"| **Estimated Net Recovery** | `{sim_out['Net_Recovery_pct']:.2f}` | % (`Removal × Desorption / 100`) |",
+        f"| **Alpha Tb/Eu** *(Indicative)* | `{sim_out['Alpha_Tb_Eu']:.3f}` | $\\log_{{10}} = {sim_out['log10_Alpha_Tb_Eu']:.4f}$ |",
+        f"| **Alpha Tb/La** *(Indicative)* | `{sim_out['Alpha_Tb_La']:.3f}` | $\\log_{{10}} = {sim_out['log10_Alpha_Tb_La']:.4f}$ |",
+        "",
+        "## 3. Applicability Domain Audit",
+        "",
+        f"- **Adsorption Domain:** {ads_status}",
+        f"- **Desorption Domain:** {des_status}",
+        f"- **Selectivity Domain:** {sel_status}",
+        "",
+        f"> **Methodological Transparency:** {SELECTIVITY_CAVEAT_TEXT}",
+    ])
+    return csv_str, "\n".join(md_lines)
 
 
 # =============================================================================
@@ -435,12 +914,15 @@ def render_tab_simulator(art: dict) -> None:
     ads_df = art["ads_clean"]
     des_df = art["des_clean"]
 
-    # Pasangan material empiris sebagai preset agar motif kimia selaras
     mat_pairs = (
         ads_df.groupby(["Adsorbent_Type", "FG_Family"]).size().reset_index(name="n")
         .sort_values(["FG_Family", "Adsorbent_Type"])
     )
     pair_labels = [f"{r['Adsorbent_Type']}  |  {r['FG_Family']} (n={r['n']})" for _, r in mat_pairs.iterrows()]
+    acid_options = sorted([a for a in ads_df["Acid_Type"].dropna().unique() if a != "None"]) or ["HNO3", "HCl", "H2SO4"]
+    eluent_options = sorted(des_df["Eluent_Category"].dropna().unique())
+    matrix_options = sorted(ads_df["Matrix"].dropna().unique())
+    sys_options = sorted(ads_df["System_Type"].dropna().unique())
 
     col_in, col_out = st.columns([1.05, 1.35], gap="large")
 
@@ -463,8 +945,9 @@ def render_tab_simulator(art: dict) -> None:
             horizontal=True,
         )
         if medium_mode == "Strong Acid (Molarity)":
-            acid_type = st.selectbox("Acid_Type", ["HNO3", "HCl", "H2SO4"], index=0)
-            acid_m = st.slider("Acid_Molarity_M (mol/L)", 0.1, 15.9, 1.0, step=0.1)
+            acid_type = st.selectbox("Acid_Type", acid_options, index=0)
+            acid_m_max = float(ads_df["Acid_Molarity_M"].max()) if ads_df["Acid_Molarity_M"].max() > 0 else 15.9
+            acid_m = st.slider("Acid_Molarity_M (mol/L)", 0.1, acid_m_max, min(1.0, acid_m_max), step=0.1)
             ph_val = float(-np.log10(acid_m))
             st.caption(f"Effective_pH terhitung otomatis: `{ph_val:.2f}`")
         else:
@@ -473,8 +956,8 @@ def render_tab_simulator(art: dict) -> None:
             ph_val = st.slider("pH Larutan", 0.5, 8.5, 5.5, step=0.1)
 
         c_m1, c_m2 = st.columns(2)
-        matrix_val = c_m1.selectbox("Matrix", ["Synthetic", "Real_Leachate"], index=0)
-        sys_type = c_m2.selectbox("System_Type", ["Single", "Multicomponent"], index=0)
+        matrix_val = c_m1.selectbox("Matrix", matrix_options, index=matrix_options.index("Synthetic") if "Synthetic" in matrix_options else 0)
+        sys_type = c_m2.selectbox("System_Type", sys_options, index=sys_options.index("Single") if "Single" in sys_options else 0)
 
         c_op1, c_op2 = st.columns(2)
         temp_c = c_op1.slider("Temperature_C (°C)", 0.0, 60.0, 35.0, step=1.0)
@@ -497,7 +980,8 @@ def render_tab_simulator(art: dict) -> None:
 
         st.markdown("#### 2. Kondisi Elusi / Desorpsi")
         c_d1, c_d2 = st.columns(2)
-        eluent_cat = c_d1.selectbox("Eluent_Category", sorted(des_df["Eluent_Category"].unique()), index=2 if "Mineral_Acid" in sorted(des_df["Eluent_Category"].unique()) else 0)
+        eluent_default = eluent_options.index("Mineral_Acid") if "Mineral_Acid" in eluent_options else 0
+        eluent_cat = c_d1.selectbox("Eluent_Category", eluent_options, index=eluent_default)
         eluent_conc = c_d2.number_input("Eluent_Concentration_molL (mol/L)", min_value=0.01, max_value=2.0, value=0.4, step=0.05)
 
         c_d3, c_d4 = st.columns(2)
@@ -537,7 +1021,7 @@ def render_tab_simulator(art: dict) -> None:
     }
 
     sim_out = predict_end_to_end(sim_params, art)
-    ad_warnings = check_applicability_domain(sim_params, sim_out, art)
+    ad_result = check_applicability_domain(sim_params, sim_out, art)
 
     with col_out:
         st.markdown("#### Hasil Prediksi Real-Time")
@@ -547,58 +1031,131 @@ def render_tab_simulator(art: dict) -> None:
         m3.metric("Tb Desorption (%)", f"{sim_out['Tb_Desorption_Efficiency_pct']:.2f}%")
 
         m4, m5, m6 = st.columns(3)
-        m4.metric("Alpha Tb/Eu", f"{sim_out['Alpha_Tb_Eu']:.2f}", f"log10 = {sim_out['log10_Alpha_Tb_Eu']:.3f}")
-        m5.metric("Alpha Tb/La", f"{sim_out['Alpha_Tb_La']:.2f}", f"log10 = {sim_out['log10_Alpha_Tb_La']:.3f}")
+        m4.metric("Alpha Tb/Eu (Indicative)", f"{sim_out['Alpha_Tb_Eu']:.2f}", f"log10 = {sim_out['log10_Alpha_Tb_Eu']:.3f}")
+        m5.metric("Alpha Tb/La (Indicative)", f"{sim_out['Alpha_Tb_La']:.2f}", f"log10 = {sim_out['log10_Alpha_Tb_La']:.3f}")
         m6.metric("Est. Net Recovery", f"{sim_out['Net_Recovery_pct']:.2f}%", f"Ceiling = {sim_out['Tb_Loading_Ceiling_mgg']:.1f} mg/g")
+        st.caption(f"⚠️ {SELECTIVITY_CAVEAT_TEXT}")
 
-        st.markdown("#### Applicability Domain Guardrail")
-        if ad_warnings:
-            st.warning(
-                f"Terdeteksi **{len(ad_warnings)}** parameter di luar domain empiris (ekstrapolasi). "
-                "Prediksi di luar rentang `[min, max]` material/eluen memiliki ketidakpastian lebih tinggi."
-            )
-            st.dataframe(pd.DataFrame(ad_warnings), width="stretch", hide_index=True)
+        # 2. Applicability Domain Guardrail terpisah per domain
+        st.markdown("#### Applicability Domain Guardrail (Per Tahap)")
+        b1, b2, b3 = st.columns(3)
+        with b1:
+            st.markdown("**Adsorption Domain**")
+            if not ad_result["adsorption"]:
+                st.badge("IN-DOMAIN", icon=":material/check_circle:", color="green")
+            else:
+                st.badge(
+                    f"EXTRAPOLATION ({len(ad_result['adsorption'])})",
+                    icon=":material/warning:",
+                    color="orange",
+                )
+        with b2:
+            st.markdown("**Desorption Domain**")
+            if not ad_result["desorption"]:
+                st.badge("IN-DOMAIN", icon=":material/check_circle:", color="green")
+            else:
+                st.badge(
+                    f"EXTRAPOLATION ({len(ad_result['desorption'])})",
+                    icon=":material/warning:",
+                    color="orange",
+                )
+        with b3:
+            st.markdown("**Selectivity Domain**")
+            if not ad_result["selectivity"]:
+                st.badge("IN-DOMAIN (Indicative Only)", icon=":material/info:", color="blue")
+            else:
+                st.badge(
+                    f"EXTRAPOLATION ({len(ad_result['selectivity'])}) — Indicative Only",
+                    icon=":material/warning:",
+                    color="orange",
+                )
+
+        if ad_result["all"]:
+            with st.expander(f"Detail Parameter Ekstrapolasi ({len(ad_result['all'])} item)", expanded=False):
+                st.dataframe(pd.DataFrame(ad_result["all"]), width="stretch", hide_index=True)
         else:
-            st.success("Seluruh parameter input berada ketat di dalam domain empiris `[min, max]` kelompok material & eluen.")
+            st.caption("Seluruh parameter input pada ketiga tahap berada di dalam rentang empiris [min, max].")
 
-        st.info(
-            "**Catatan Metodologis Selektivitas:** Model `log10(Alpha_Tb_Eu)` dan `log10(Alpha_Tb_La)` dilatih pada "
-            "4 `Study_ID` unik per target (evaluasi *LeaveOneGroupOut* lintas-material memiliki $R^2 < 0$, sedangkan "
-            "interpolasi pada material dikenal mencapai $R^2 \\approx 0.94\\text{–}0.98$). Gunakan nilai $\\alpha$ terutama "
-            "untuk membandingkan tren kondisi operasi pada keluarga material yang sudah teramati (`MOF_Coordination`, "
-            "`Organophosphorus_DGA_CMPO`, `Phosphate_Biosorbent`)."
+        # 3. Export Paper-Ready Summary (CSV & Markdown)
+        st.markdown("#### Export Paper-Ready Summary (CSV & Markdown)")
+        csv_export, md_export = build_paper_ready_export(sim_params, sim_out, ad_result)
+        e1, e2 = st.columns(2)
+        e1.download_button(
+            "Export Paper-Ready Summary (CSV)",
+            data=csv_export.encode("utf-8"),
+            file_name="phosphor_rescue_simulation_summary.csv",
+            mime="text/csv",
+            icon=":material/download:",
+            width="stretch",
+        )
+        e2.download_button(
+            "Export Paper-Ready Summary (Markdown)",
+            data=md_export.encode("utf-8"),
+            file_name="phosphor_rescue_simulation_summary.md",
+            mime="text/markdown",
+            icon=":material/description:",
+            width="stretch",
         )
 
-        # Kurva What-If Sweep terhadap Effective_pH dalam rentang empiris FG_Family
+        # 4. Built-in Automated Elution Sweep (Batch + Cached, lazy via on_change="rerun")
+        elution_exp = st.expander("Run Automated Elution Sweep", on_change="rerun")
+        if elution_exp.open:
+            with elution_exp:
+                st.caption(
+                    "Menguji variasi `Eluent_Category`, `Eluent_Concentration_molL`, `Elution_Time_min`, "
+                    "dan `Elution_Temperature_C` dalam rentang empiris untuk kondisi adsorpsi aktif saat ini (batch prediction)."
+                )
+                sweep_df = run_automated_elution_sweep(
+                    ads_type=ads_type,
+                    fg_family=fg_family,
+                    matrix_val=matrix_val,
+                    dose_gl=float(dose_gl),
+                    pred_removal_pct=float(sim_out["Tb_Removal_pct"]),
+                    effective_loaded_tb_mgg=float(sim_out["Effective_Loaded_Tb_mgg"]),
+                    ads_in_domain=len(ad_result["adsorption"]) == 0,
+                    _artifacts=art,
+                )
+                if sweep_df.empty:
+                    st.warning("Tidak ada kandidat elusi yang tersedia pada dataset desorpsi.")
+                else:
+                    n_zero_ext = int(sweep_df["Zero_Extrapolation_Ads_Des"].sum())
+                    if n_zero_ext > 0:
+                        best_sw = sweep_df[sweep_df["Zero_Extrapolation_Ads_Des"]].iloc[0]
+                        st.success(
+                            f"Ditemukan **{n_zero_ext}** kombinasi elusi dengan **0 ekstrapolasi (Adsorpsi & Desorpsi)**. "
+                            f"Terbaik: `{best_sw['Eluent_Category']}` ({best_sw['Eluent_Concentration_molL']} mol/L, "
+                            f"{best_sw['Elution_Time_min']} min, {best_sw['Elution_Temperature_C']} °C) → "
+                            f"**Est. Net Recovery = {best_sw['Est_Net_Recovery_pct']:.2f}%**."
+                        )
+                    else:
+                        st.warning(
+                            "Tidak ada kombinasi dengan 0 ekstrapolasi (periksa apakah kondisi adsorpsi/material "
+                            "saat ini berada di luar domain empiris Adsorpsi atau Desorpsi). Menampilkan hasil terurut terbaik:"
+                        )
+                    st.dataframe(sweep_df.head(15), width="stretch", hide_index=True)
+                    st.download_button(
+                        "Unduh Hasil Automated Elution Sweep (CSV)",
+                        data=sweep_df.to_csv(index=False).encode("utf-8"),
+                        file_name="automated_elution_sweep_results.csv",
+                        mime="text/csv",
+                        icon=":material/download:",
+                    )
+
+        # Kurva What-If Sweep terhadap Effective_pH (Batch + Cached)
         st.markdown("#### Simulasi Sensitivitas pH (What-If Sweep)")
-        ads_fg = ads_df[ads_df["FG_Family"] == fg_family]
-        ph_lo = float(ads_fg["Effective_pH"].min()) if not ads_fg.empty else 1.0
-        ph_hi = float(ads_fg["Effective_pH"].max()) if not ads_fg.empty else 8.0
-        if np.isclose(ph_lo, ph_hi):
-            ph_lo, ph_hi = max(0.5, ph_lo - 1.0), min(8.5, ph_hi + 1.0)
-        ph_grid = np.linspace(ph_lo, ph_hi, 15)
-
-        sweep_rows = []
-        for pv in ph_grid:
-            sp = dict(sim_params)
-            if pv < 1.0:
-                sp["Medium_Mode"] = "Strong Acid (Molarity)"
-                sp["Acid_Type"] = "HNO3" if acid_type == "None" else acid_type
-                sp["Acid_Molarity_M"] = float(10.0 ** (-pv))
-                sp["pH"] = float(pv)
-            else:
-                sp["Medium_Mode"] = "pH"
-                sp["Acid_Type"] = "None"
-                sp["Acid_Molarity_M"] = 0.0
-                sp["pH"] = float(pv)
-            res = predict_end_to_end(sp, art)
-            sweep_rows.append({
-                "Effective_pH": round(float(pv), 2),
-                "Pred_Tb_Removal_pct": res["Tb_Removal_pct"],
-                "Pred_Tb_Capacity_mgg": res["Tb_Capacity_mgg"],
-            })
-
-        sw_df = pd.DataFrame(sweep_rows)
+        sw_df = run_ph_sensitivity_sweep(
+            ads_type=ads_type,
+            fg_family=fg_family,
+            acid_type=acid_type,
+            matrix_val=matrix_val,
+            sys_type=sys_type,
+            temp_c=float(temp_c),
+            contact_time_min=float(time_min),
+            dose_gl=float(dose_gl),
+            init_tb=float(init_tb),
+            init_tot_ree=float(init_tot_ree),
+            _artifacts=art,
+        )
         fig_sw = go.Figure()
         fig_sw.add_trace(go.Scatter(
             x=sw_df["Effective_pH"], y=sw_df["Pred_Tb_Removal_pct"],
@@ -719,7 +1276,36 @@ def render_tab_optimization(art: dict) -> None:
 
     opt_ads, opt_sel, opt_des = art["opt_ads"], art["opt_sel"], art["opt_des"]
 
-    st.markdown("#### 1. Top-10 Kondisi Adsorpsi Optimal & Pareto Front")
+    # 1. End-to-End Integrated Optimization (Same Material, 0 Extrapolation in Ads & Des)
+    st.markdown("#### 1. End-to-End Integrated Optimization (Same Material)")
+    st.caption(
+        "Mencari Top-10 kondisi proses menggunakan pasangan material (`Adsorbent_Type` & `FG_Family`) yang **sama** "
+        "dari tahap adsorpsi hingga desorpsi untuk memaksimalkan `Est_Net_Recovery = (Pred_Tb_Removal_pct × Pred_Tb_Desorption_pct) / 100` "
+        "dengan constraint ketat **0 ekstrapolasi** pada Empirical Applicability Domain Adsorpsi dan Desorpsi."
+    )
+    e2e_top10 = run_integrated_end_to_end_optimization(art)
+    if not e2e_top10.empty:
+        best_e2e = e2e_top10.iloc[0]
+        ek1, ek2, ek3, ek4 = st.columns(4)
+        ek1.metric("Top-1 Material Terintegrasi", str(best_e2e["Adsorbent_Type"]), str(best_e2e["FG_Family"]))
+        ek2.metric("Est. Net Recovery", f"{best_e2e['Est_Net_Recovery_pct']:.2f}%", "0 Extrapolation (Ads & Des)")
+        ek3.metric("Removal / Capacity", f"{best_e2e['Pred_Tb_Removal_pct']:.1f}%", f"{best_e2e['Pred_Tb_Capacity_mgg']:.2f} mg/g")
+        ek4.metric("Desorption / Eluen", f"{best_e2e['Pred_Tb_Desorption_pct']:.1f}%", f"{best_e2e['Eluent_Category']} ({best_e2e['Eluent_Concentration_molL']} M)")
+
+        st.dataframe(e2e_top10, width="stretch", hide_index=True)
+        st.caption(f"⚠️ Kolom `Pred_Alpha_Tb_Eu_Indicative` & `Pred_Alpha_Tb_La_Indicative` hanya sebagai referensi: {SELECTIVITY_CAVEAT_TEXT}")
+        st.download_button(
+            "Unduh optimal_end_to_end_integrated.csv",
+            data=e2e_top10.to_csv(index=False).encode("utf-8"),
+            file_name="optimal_end_to_end_integrated.csv",
+            mime="text/csv",
+            icon=":material/download:",
+        )
+    else:
+        st.warning("Tidak ditemukan kombinasi material yang memenuhi constraint ketat pada kedua domain.")
+
+    st.divider()
+    st.markdown("#### 2. Top-10 Kondisi Adsorpsi Optimal & Pareto Front (Single-Stage)")
     c1, c2 = st.columns([1.2, 1.0])
     fig_pareto = px.scatter(
         opt_ads,
@@ -742,6 +1328,7 @@ def render_tab_optimization(art: dict) -> None:
         data=opt_ads.to_csv(index=False).encode("utf-8"),
         file_name="optimal_adsorption_conditions.csv",
         mime="text/csv",
+        icon=":material/download:",
     )
 
     ads_hm = VIZ_DIR / "opt_adsorption_response_heatmap.png"
@@ -749,26 +1336,29 @@ def render_tab_optimization(art: dict) -> None:
         st.image(str(ads_hm), caption="Response Surface Heatmap: Effective_pH vs Adsorbent_Dose_gL", width="stretch")
 
     st.divider()
-    st.markdown("#### 2. Top-10 Kondisi Selektivitas Optimal (Tb/Eu & Tb/La)")
+    st.markdown("#### 3. Top-10 Kondisi Selektivitas Optimal (Tb/Eu & Tb/La — Indicative Only)")
     st.dataframe(opt_sel, width="stretch", hide_index=True)
+    st.caption(f"⚠️ {SELECTIVITY_CAVEAT_TEXT}")
     st.download_button(
         "Unduh optimal_selectivity_conditions.csv",
         data=opt_sel.to_csv(index=False).encode("utf-8"),
         file_name="optimal_selectivity_conditions.csv",
         mime="text/csv",
+        icon=":material/download:",
     )
     sel_hm = VIZ_DIR / "opt_selectivity_response_heatmap.png"
     if sel_hm.exists():
         st.image(str(sel_hm), caption="Selectivity Response Surface: Ligand Family vs Effective_pH", width="stretch")
 
     st.divider()
-    st.markdown("#### 3. Top-10 Kondisi Desorpsi Optimal")
+    st.markdown("#### 4. Top-10 Kondisi Desorpsi Optimal (Single-Stage)")
     st.dataframe(opt_des, width="stretch", hide_index=True)
     st.download_button(
         "Unduh optimal_desorption_conditions.csv",
         data=opt_des.to_csv(index=False).encode("utf-8"),
         file_name="optimal_desorption_conditions.csv",
         mime="text/csv",
+        icon=":material/download:",
     )
     des_hm = VIZ_DIR / "opt_desorption_response_heatmap.png"
     if des_hm.exists():
@@ -782,6 +1372,7 @@ def render_tab_optimization(art: dict) -> None:
         data=art["opt_report"].encode("utf-8"),
         file_name="optimization_summary_report.md",
         mime="text/markdown",
+        icon=":material/description:",
     )
 
 
